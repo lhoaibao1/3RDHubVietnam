@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import { useAdmin } from '../store'
 import { renderRich } from '@/lib/markdown'
@@ -11,6 +11,26 @@ const a = useAdmin()
 const el = ref<HTMLTextAreaElement | null>(null)
 const preview = ref(false)
 const html = computed(() => renderRich(props.modelValue))
+
+/** Ô viết tự giãn xuống theo nội dung, không có thanh cuộn trong ô nên không bị cắt đầu cắt đuôi. */
+function grow() {
+  const t = el.value
+  if (!t) return
+  t.style.height = 'auto'
+  t.style.height = Math.max(160, t.scrollHeight + 4) + 'px'
+}
+// thẻ vị trí đang đóng (display:none) thì chưa đo được: đo lại khi ô hiện ra hoặc đổi độ rộng
+let ro: ResizeObserver | null = null, lastW = 0
+onMounted(() => {
+  requestAnimationFrame(grow)
+  if (window.ResizeObserver && el.value) {
+    ro = new ResizeObserver(() => { const w = el.value?.offsetWidth ?? 0; if (w && w !== lastW) { lastW = w; grow() } })
+    ro.observe(el.value)
+  }
+})
+onBeforeUnmount(() => ro?.disconnect())
+watch(() => props.modelValue, () => nextTick(grow))
+watch(preview, (p) => { if (!p) nextTick(grow) })
 
 function set(v: string, selStart?: number, selEnd?: number) {
   emit('update:modelValue', v)
@@ -67,7 +87,7 @@ async function image(e: Event) {
       <button type="button" :class="{ on: preview }" @click="preview = !preview">{{ preview ? 'Đang xem trước' : 'Xem trước' }}</button>
     </div>
     <div v-if="preview" class="mdp lbody" v-html="html || '<p style=&quot;opacity:.6&quot;>Chưa có nội dung.</p>'" />
-    <textarea v-show="!preview" ref="el" :value="modelValue" :placeholder="placeholder" rows="8" @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)" />
+    <textarea v-show="!preview" ref="el" :value="modelValue" :placeholder="placeholder" rows="6" @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value); grow()" />
     <small class="mdh">Xuống dòng bằng Enter, cách một dòng trống để sang đoạn mới. Ảnh chèn ở dòng riêng.</small>
   </div>
 </template>
@@ -77,8 +97,8 @@ async function image(e: Event) {
 .mdt{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .mdt button,.mdt .mdi{border:1.5px solid var(--line,#ddd);background:var(--card,#fff);border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;color:inherit}
 .mdt button:hover,.mdt .mdi:hover,.mdt button.on{border-color:var(--or,#FF6A2B);color:var(--or,#FF6A2B)}
-.mde textarea{min-height:200px;resize:vertical;line-height:1.6}
-.mdp{border:1.5px dashed var(--line,#ddd);border-radius:14px;padding:12px 16px;min-height:200px;max-height:480px;overflow:auto}
+.mde textarea{min-height:160px;resize:none;overflow:hidden;line-height:1.6}
+.mdp{border:1.5px dashed var(--line,#ddd);border-radius:14px;padding:12px 16px;min-height:160px}
 .mdp img{max-width:100%;border-radius:12px}
 .mdh{opacity:.65;font-size:12px}
 </style>
