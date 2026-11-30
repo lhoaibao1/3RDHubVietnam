@@ -434,3 +434,19 @@ func TestJobs(t *testing.T) {
 		t.Fatalf("thiếu tên vị trí phải bị từ chối, được %d", r.code)
 	}
 }
+
+// Có sẵn vị trí tuyển dụng mẫu, mặc định ẩn khỏi website.
+func TestSampleJobs(t *testing.T) {
+	a := testApp(t)
+	ctx := context.Background()
+	a.ensureSampleJobs(ctx)
+	c, _, err := a.currentContent(ctx)
+	if err != nil || len(c.Jobs) != 3 {
+		t.Fatalf("jobs = %d, %v", len(c.Jobs), err)
+	}
+	for _, j := range c.Jobs {
+		if j.Open || j.Title.VI == "" || j.Title.EN == "" || j.Reqs.EN == "" {
+			t.Fatalf("vị trí mẫu phải ẩn và đủ hai ngôn ngữ: %+v", j)
+		}
+	}
+}

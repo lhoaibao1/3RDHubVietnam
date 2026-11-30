@@ -56,3 +56,28 @@ func (a *App) ensureNewProjects(ctx context.Context) {
 		log.Printf("thêm dự án mới: %v", err)
 	}
 }
+
+// ensureSampleJobs thêm một lần vài vị trí tuyển dụng mẫu (đang ẩn) vào nội dung đã lưu, để CMS có sẵn khuôn để sửa.
+// Muốn hiện trên website: mở tab Tuyển dụng, sửa nội dung rồi bật "Đang tuyển". Xoá hết thì không tự thêm lại.
+func (a *App) ensureSampleJobs(ctx context.Context) {
+	var done bool
+	if ok, _ := kvGet(ctx, a.pool, "mig_jobs_sample", &done); ok && done {
+		return
+	}
+	def, err := loadDefaults()
+	if err != nil {
+		return
+	}
+	c, _, err := a.currentContent(ctx)
+	if err != nil {
+		return
+	}
+	if len(c.Jobs) == 0 && len(def.Jobs) > 0 {
+		c.Jobs = def.Jobs
+		if err := a.saveContent(ctx, c, "Thêm vị trí tuyển dụng mẫu (đang ẩn)"); err != nil {
+			log.Printf("thêm vị trí mẫu: %v", err)
+			return
+		}
+	}
+	_ = kvSetPool(ctx, a.pool, "mig_jobs_sample", true)
+}

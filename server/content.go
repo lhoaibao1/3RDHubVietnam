@@ -242,6 +242,7 @@ type Defaults struct {
 	Quote    Quote               `json:"quote"`
 	Clients  []Client            `json:"clients"`
 	Product  Product             `json:"product"`
+	Jobs     []Job               `json:"jobs"`
 }
 
 func (c *Content) normalize() {
@@ -283,7 +284,7 @@ func (c *Content) normalize() {
 // defaultContent trả bản sao độc lập của nội dung mặc định (sao chép sâu qua JSON), để việc đọc nội dung đã lưu
 // đè lên không làm hỏng bộ mặc định dùng chung trong bộ nhớ.
 func defaultContent(d *Defaults) Content {
-	c := Content{Faq: d.Faq, Partners: d.Partners, Quote: d.Quote, Clients: d.Clients, Product: d.Product}
+	c := Content{Faq: d.Faq, Partners: d.Partners, Quote: d.Quote, Clients: d.Clients, Product: d.Product, Jobs: d.Jobs}
 	var cp Content
 	if b, err := json.Marshal(c); err == nil && json.Unmarshal(b, &cp) == nil {
 		c = cp

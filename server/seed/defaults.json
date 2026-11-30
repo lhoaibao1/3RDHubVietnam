@@ -1577,5 +1577,91 @@
       ]
     }
   ]
- }
+ },
+  "jobs": [
+    {
+      "id": "j-dev",
+      "title": {
+        "vi": "Lập trình viên Fullstack (Go, Vue)",
+        "en": "Fullstack Developer (Go, Vue)"
+      },
+      "dept": {
+        "vi": "Kỹ thuật",
+        "en": "Engineering"
+      },
+      "loc": {
+        "vi": "Đà Nẵng",
+        "en": "Da Nang"
+      },
+      "kind": {
+        "vi": "Toàn thời gian",
+        "en": "Full-time"
+      },
+      "desc": {
+        "vi": "Tham gia phát triển hệ thống tracking, báo cáo và CMS của 3RDHub Vietnam: viết API Go, giao diện Vue 3 và truy vấn PostgreSQL.",
+        "en": "Help build the tracking, reporting and CMS systems of 3RDHub Vietnam: Go APIs, Vue 3 interfaces and PostgreSQL queries."
+      },
+      "reqs": {
+        "vi": "Có kinh nghiệm Go hoặc ngôn ngữ backend tương đương\nBiết Vue 3, TypeScript là lợi thế\nHiểu SQL, thiết kế API REST\nCẩn thận với dữ liệu và bảo mật\nĐược học hỏi và làm trên hệ thống đang chạy thật",
+        "en": "Experience with Go or a comparable backend language\nVue 3 and TypeScript are a plus\nSolid SQL and REST API design\nCareful with data and security\nLearn and work on a live production system"
+      },
+      "open": false
+    },
+    {
+      "id": "j-bd",
+      "title": {
+        "vi": "Chuyên viên Phát triển đối tác",
+        "en": "Partnership Executive"
+      },
+      "dept": {
+        "vi": "Kinh doanh",
+        "en": "Business"
+      },
+      "loc": {
+        "vi": "Đà Nẵng",
+        "en": "Da Nang"
+      },
+      "kind": {
+        "vi": "Toàn thời gian",
+        "en": "Full-time"
+      },
+      "desc": {
+        "vi": "Tìm kiếm và chăm sóc Advertiser là ngân hàng, công ty tài chính; trao đổi chiến dịch, hoa hồng và báo cáo hiệu quả.",
+        "en": "Find and look after Advertisers such as banks and finance companies; discuss campaigns, commissions and performance reports."
+      },
+      "reqs": {
+        "vi": "Có kinh nghiệm kinh doanh B2B, ưu tiên ngành tài chính hoặc quảng cáo\nGiao tiếp và đàm phán tốt\nHiểu mô hình affiliate (CPS, CPL, CPA) là lợi thế\nChủ động, có trách nhiệm với kết quả",
+        "en": "B2B sales experience, finance or advertising preferred\nStrong communication and negotiation\nKnowing the affiliate model (CPS, CPL, CPA) is a plus\nProactive and accountable for results"
+      },
+      "open": false
+    },
+    {
+      "id": "j-cs",
+      "title": {
+        "vi": "Chuyên viên Hỗ trợ publisher",
+        "en": "Publisher Support Specialist"
+      },
+      "dept": {
+        "vi": "Vận hành",
+        "en": "Operations"
+      },
+      "loc": {
+        "vi": "Đà Nẵng",
+        "en": "Da Nang"
+      },
+      "kind": {
+        "vi": "Toàn thời gian",
+        "en": "Full-time"
+      },
+      "desc": {
+        "vi": "Hỗ trợ publisher đăng ký, lấy link, theo dõi đơn và rút hoa hồng qua hotline, email và Zalo.",
+        "en": "Support publishers with sign-up, links, order tracking and commission withdrawals by hotline, email and Zalo."
+      },
+      "reqs": {
+        "vi": "Giao tiếp tốt, kiên nhẫn, viết rõ ràng\nBiết sử dụng máy tính và công cụ chat cơ bản\nHiểu ngành marketing, tài chính là lợi thế\nSẵn sàng học quy trình đối soát đơn",
+        "en": "Good, patient and clear communication\nComfortable with computers and chat tools\nMarketing or finance background is a plus\nReady to learn order reconciliation"
+      },
+      "open": false
+    }
+  ]
 }
