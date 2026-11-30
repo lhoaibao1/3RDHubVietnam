@@ -81,3 +81,38 @@ func (a *App) ensureSampleJobs(ctx context.Context) {
 	}
 	_ = kvSetPool(ctx, a.pool, "mig_jobs_sample", true)
 }
+
+// ensureJobBanners gắn ảnh banner mẫu một lần cho các vị trí mẫu đã lưu trước đó mà chưa có banner.
+func (a *App) ensureJobBanners(ctx context.Context) {
+	var done bool
+	if ok, _ := kvGet(ctx, a.pool, "mig_job_banners", &done); ok && done {
+		return
+	}
+	def, err := loadDefaults()
+	if err != nil {
+		return
+	}
+	c, _, err := a.currentContent(ctx)
+	if err != nil {
+		return
+	}
+	n := 0
+	for i := range c.Jobs {
+		if c.Jobs[i].Banner != "" {
+			continue
+		}
+		for _, d := range def.Jobs {
+			if d.ID == c.Jobs[i].ID && d.Banner != "" {
+				c.Jobs[i].Banner = d.Banner
+				n++
+			}
+		}
+	}
+	if n > 0 {
+		if err := a.saveContent(ctx, c, "Thêm ảnh banner cho vị trí tuyển dụng mẫu"); err != nil {
+			log.Printf("thêm banner mẫu: %v", err)
+			return
+		}
+	}
+	_ = kvSetPool(ctx, a.pool, "mig_job_banners", true)
+}

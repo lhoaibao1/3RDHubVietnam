@@ -489,3 +489,27 @@ func TestSaveWithoutTranslate(t *testing.T) {
 		t.Fatalf("banner ngoài phải bị từ chối, được %d", r.code)
 	}
 }
+
+func TestJobBanners(t *testing.T) {
+	a := testApp(t)
+	ctx := context.Background()
+	a.ensureSampleJobs(ctx)
+	c, _, _ := a.currentContent(ctx)
+	for i := range c.Jobs {
+		if c.Jobs[i].Banner == "" {
+			t.Fatalf("vị trí mẫu %s thiếu banner", c.Jobs[i].ID)
+		}
+		c.Jobs[i].Banner = ""
+	}
+	if err := a.saveContent(ctx, c, "thử"); err != nil {
+		t.Fatal(err)
+	}
+	a.pool.Exec(ctx, `DELETE FROM kv WHERE key='mig_job_banners'`)
+	a.ensureJobBanners(ctx)
+	c2, _, _ := a.currentContent(ctx)
+	for _, j := range c2.Jobs {
+		if j.Banner == "" {
+			t.Fatalf("chưa gắn banner cho %s", j.ID)
+		}
+	}
+}

@@ -1581,6 +1581,7 @@
   "jobs": [
     {
       "id": "j-dev",
+      "banner": "/img/banner-tuyen-dung-fullstack.webp",
       "title": {
         "vi": "Lập trình viên Fullstack (Go, Vue)",
         "en": "Fullstack Developer (Go, Vue)"
@@ -1609,6 +1610,7 @@
     },
     {
       "id": "j-bd",
+      "banner": "/img/banner-tuyen-dung-doi-tac.webp",
       "title": {
         "vi": "Chuyên viên Phát triển đối tác",
         "en": "Partnership Executive"
@@ -1637,6 +1639,7 @@
     },
     {
       "id": "j-cs",
+      "banner": "/img/banner-tuyen-dung-ho-tro.webp",
       "title": {
         "vi": "Chuyên viên Hỗ trợ publisher",
         "en": "Publisher Support Specialist"
