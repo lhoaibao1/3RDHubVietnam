@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
+import JobBanner from '@/components/JobBanner.vue'
 import JobApply from '@/components/JobApply.vue'
 import JobMeta from '@/components/JobMeta.vue'
 import { usePageFx } from '@/composables/usePageFx'
@@ -31,7 +32,7 @@ const toForm = () => document.getElementById('ung-tuyen')?.scrollIntoView({ beha
     <div v-if="!j" class="cd ch jnf"><h1>Không tìm thấy vị trí này</h1><p>Vị trí có thể đã đóng hoặc đường dẫn chưa đúng.</p><div class="acts"><RouterLink class="btn or" to="/tuyen-dung">Xem các vị trí đang mở</RouterLink></div></div>
 
     <template v-else>
-      <img v-if="j.banner" class="jhero" :src="j.banner" :alt="site.pick(j.title)">
+      <JobBanner :job="j" hero />
       <div class="jhead">
         <div class="k2">{{ site.pick(j.dept) || 'Tuyển dụng' }}</div>
         <h1>{{ site.pick(j.title) }}</h1>

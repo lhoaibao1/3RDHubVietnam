@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import JobApply from '@/components/JobApply.vue'
-import BrandIcon from '@/components/BrandIcon.vue'
+import JobBanner from '@/components/JobBanner.vue'
 import Icon from '@/components/Icon.vue'
 import Page3D from '@/components/Page3D.vue'
 import { usePageFx } from '@/composables/usePageFx'
@@ -34,13 +34,13 @@ usePageFx(root)
     </div>
 
     <div class="ps" data-cms="jobs">
+      <img class="jtop" src="/img/banner-tuyen-dung-chung.webp" alt="3RDHub Vietnam đang tuyển dụng" width="1600" height="500">
       <div class="k2">Vị trí đang mở</div>
       <h2>Ứng tuyển ngay</h2>
       <div v-if="jobs.length" class="jgrid">
         <RouterLink v-for="j in jobs" :key="j.id" class="jcard" :class="{ off: isExpired(j) }" :to="'/tuyen-dung/' + jobSlug(j)">
           <span class="jbn">
-            <img v-if="j.banner" :src="j.banner" :alt="site.pick(j.title)" loading="lazy">
-            <span v-else class="jph"><BrandIcon /></span>
+            <JobBanner :job="j" />
             <em v-if="isExpired(j)" class="exp">{{ site.t('Đã hết hạn') }}</em>
           </span>
           <span class="jb">
