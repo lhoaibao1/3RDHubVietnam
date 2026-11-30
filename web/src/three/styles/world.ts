@@ -15,5 +15,5 @@ export interface World {
 export const HERO_KEYS = ['overview', 'advertiser', 'hub', 'publisher', 'customer', 'commission']
 /** Trang chi tiết → khu vực camera dừng lại. */
 export const PAGE_KEYS: Record<string, string> = {
-  'mo-hinh': 'overview', advertiser: 'advertiser', 'cong-nghe': 'hub', 'doi-tac': 'advertiser', 'hoi-dap': 'support', 'lien-he': 'publisher',
+  'mo-hinh': 'overview', advertiser: 'advertiser', 'cong-nghe': 'hub', 'doi-tac': 'advertiser', 'hoi-dap': 'support', 'lien-he': 'publisher', 'tuyen-dung': 'publisher',
 }

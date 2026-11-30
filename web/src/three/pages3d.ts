@@ -162,6 +162,18 @@ function boot() {
     [[0xFF6A2B,0],[0x0B2A6F,.4],[0x12A06A,.8],[0x7B4DFF,1.2]].forEach(function(q,i){RB(P,2.2-i*.12,.38,1.6,.08,M(q[0],{r:.6}),3.4,.54+q[1],-1.6).rotation.y=i*.14});
     o.tg.set(0,3.4,0);o.R=8.2;o.az=.25;o.el=.3},
 
+  /* Tuyển dụng: biển "WE'RE HIRING", ba robot đồng đội vẫy tay, hồ sơ (CV) bay về phía đội */
+  'tuyen-dung':function(o){o.mz=.84;var P=podium(o,0,0,6.4,0x7B4DFF);
+    RB(P,.3,4.1,.3,.06,MAT.navy,-2.5,.54,-1.4);RB(P,.3,4.1,.3,.06,MAT.navy,2.5,.54,-1.4);
+    RB(P,6,1.7,.22,.1,MAT.navy,0,4.5,-1.4);
+    screen(P,5.6,1.4,sign("WE'RE HIRING",'#7B4DFF'),0,5.35,-1.27,0);
+    var st=sph(P,.5,M(0xFFD23F,{e:0xFFB238,ei:.9,r:.3}),0,7.1,-1.4);o.a.push({bob:st,y0:7.1,ph:0,amp:.2});
+    bot(o,P,1.1,-3,1.4,.25,true,.54);bot(o,P,1.3,0,2.4,0,true,.54);bot(o,P,1.1,3,1.4,-.25,true,.54);
+    var gl=ring(P,1.4,'#7B4DFF',0,.62,2.4);gl.rotation.x=Math.PI/2;o.a.push({pulse:gl,sp:.5,ph:0,s0:.8,s1:1.6});
+    var loop=new T.CatmullRomCurve3([V(-6.4,5.6,3),V(-2.4,8.4,3.6),V(2.6,8.2,3),V(6.4,5.8,2),V(2,3.4,5.4),V(-3,3.6,5)],true);
+    for(var k=0;k<4;k++)mover(o,o.fx,loop,doc(),.07,k/4,'face');
+    o.tg.set(0,3.6,0);o.R=8.6;o.az=.2;o.el=.3},
+
   'lien-he':function(o){o.mz=.84;var P=podium(o,0,0,6.4,0xFF4D8D);
     var MB=mailbox(P,-3.8,.54,.4,.35),flag=MB.flag;o.a.push({fn:function(t){flag.rotation.z=-.6+Math.sin(t*1.6)*.6}});
     var pt=ctex(300,600,function(x,w,h){x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#8890A6';x.font='700 24px '+FONT;x.textAlign='center';x.fillText('Đang gọi',w/2,96);x.fillStyle='#0B2A6F';x.font='900 32px '+FONT;x.fillText('3RDHub Vietnam',w/2,150);x.font='800 26px '+FONT;x.fillStyle='#5B6279';x.fillText('(+84) 398 192 414',w/2,192);
@@ -240,7 +252,7 @@ function boot() {
     cam.aspect=asp;if(!mob)cam.setViewOffset(W,H,-W*.21,0,W,H);else cam.clearViewOffset();cam.near=Math.max(.5,dist-40);cam.far=dist+60;cam.updateProjectionMatrix();
     cur.s.fog.near=dist-2;cur.s.fog.far=dist+cur.R*3.2;
     R.render(cur.s,cam)})();
-  var TINT={'bao-gia':0xFFB238,'san-pham':0x1BA6D9,'mo-hinh':0xFF6A2B,'advertiser':0x7B4DFF,'cong-nghe':0x00ADD8,'doi-tac':0x12A06A,'hoi-dap':0xFFB238,'lien-he':0xFF4D8D};
+  var TINT={'bao-gia':0xFFB238,'san-pham':0x1BA6D9,'mo-hinh':0xFF6A2B,'advertiser':0x7B4DFF,'cong-nghe':0x00ADD8,'doi-tac':0x12A06A,'hoi-dap':0xFFB238,'lien-he':0xFF4D8D,'tuyen-dung':0x7B4DFF};
   function show(slot?:any,id?:any,partners?:any){if(!BUILD[id])return false;PARTNERS=partners;slot.insertBefore(cv,slot.firstChild);
     if(!SC[id]){var o=base();BUILD[id](o);decor(o,TINT[id]||0xFF6A2B);o.a.forEach(function(q){var f=q.bob||q.obj;if(f)f.traverse(function(n){n.castShadow=false})});SC[id]=o}
     cur=SC[id];cur.s.fog.color.copy(bgCol());cur.t0=clk.getElapsedTime();size();return true}

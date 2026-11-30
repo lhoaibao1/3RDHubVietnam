@@ -179,6 +179,24 @@ function contact(c: Ctx): Built {
   }
 }
 
+/** Trang Tuyển dụng: ba vị trí (kỹ thuật, kinh doanh, hỗ trợ) quanh biển tuyển dụng, hồ sơ bay về phía đội. */
+function careers(c: Ctx): Built {
+  const D = place(c, tag(c, monitor(c, PAL.violet), 'Engineering', 'Go · Vue · PostgreSQL', PAL.violet), -11, 0, 1, [7, 7, PAL.violet])
+  const S = place(c, tag(c, person(c, PAL.orange), 'Partnerships', 'Banks · Advertisers', PAL.orange), 0, 0, -4, [6.4, 6.4, PAL.orange])
+  const H = place(c, tag(c, headset(c, PAL.mint), 'Support', 'Publishers · Customers', PAL.mint, undefined, -0.4), 11, 0, 1, [7, 6, PAL.mint])
+  const E = place(c, tag(c, envelope(c, PAL.cyan), 'Send your CV', 'We reply fast', PAL.cyan, undefined, -0.4), 0, 0, 9, [7, 6, PAL.cyan])
+  link(c, [[0, 0.8, 9], [-6, 1.8, 6], [-11, 0.8, 1]], PAL.cyan, 3, 0.1)
+  link(c, [[0, 0.8, 9], [0, 1.8, 3], [0, 0.8, -4]], PAL.cyan, 3, 0.1)
+  link(c, [[0, 0.8, 9], [6, 1.8, 6], [11, 0.8, 1]], PAL.cyan, 3, 0.1)
+  const cvs: T.Group[] = []
+  for (let i = 0; i < 4; i++) { const d = doc(c, PAL.violet); d.scale.setScalar(0.8); c.root.add(d); cvs.push(d) }
+  c.tick((t) => cvs.forEach((d, i) => { const a = t * 0.3 + (i / 4) * Math.PI * 2; d.position.set(Math.cos(a) * 8, 7.5 + Math.sin(t + i) * 0.5, Math.sin(a) * 5 + 2); d.rotation.y = -a * 0.5 }))
+  return {
+    foci: { overview: { look: [0, 3.5, 2], r: 18 }, tech: { look: [-11, 3, 1], r: 9 }, biz: { look: [0, 3, -4], r: 9 }, care: { look: [11, 3, 1], r: 9 } },
+    anchors: { d: up(D, -11, 1), s: up(S, 0, -4), h: up(H, 11, 1), e: up(E, 0, 9) },
+  }
+}
+
 export const CONCEPTS: Record<string, (c: Ctx) => Built> = {
-  flow, 'mo-hinh': model, advertiser, 'san-pham': product, 'bao-gia': quote, 'cong-nghe': tech, 'doi-tac': partners, 'hoi-dap': faq, 'lien-he': contact,
+  flow, 'mo-hinh': model, advertiser, 'san-pham': product, 'bao-gia': quote, 'cong-nghe': tech, 'doi-tac': partners, 'hoi-dap': faq, 'lien-he': contact, 'tuyen-dung': careers,
 }

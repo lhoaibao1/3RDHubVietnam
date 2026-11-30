@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import Icon from '@/components/Icon.vue'
+import Page3D from '@/components/Page3D.vue'
 import { usePageFx } from '@/composables/usePageFx'
 import { useSite } from '@/stores/site'
 
@@ -13,11 +14,14 @@ const subject = (t: string) => encodeURIComponent(site.t('Ứng tuyển') + ': '
 
 <template>
   <section ref="root" class="w pg" id="p-tuyen-dung">
-    <div class="pgh one" style="min-height:0;padding-bottom:20px">
+    <div class="pgh">
       <div>
         <h1>Cùng xây dựng <span class="o">3RDHub Vietnam.</span></h1>
         <p class="lead">3RDVN Technology đang tìm những người thích làm sản phẩm thật: nền tảng affiliate, tracking và hệ thống vận hành cho ngành tài chính.</p>
       </div>
+      <Page3D id="tuyen-dung" tint="#7B4DFF">
+        <div class="ft" style="left:18px;top:18px"><b>{{ site.jobItems.length ? site.t('{n} vị trí đang mở').replace('{n}', String(site.jobItems.length)) : site.t('Hãy gửi CV cho chúng tôi') }}</b><span>3RDVN Technology</span></div>
+      </Page3D>
     </div>
 
     <div class="g3 ps0">
