@@ -311,9 +311,14 @@ func staffMail(b brand, l leadRow, cms string) (subject, text, html string) {
 		need = "Tư vấn"
 	}
 	subject = fmt.Sprintf("🔔 Yêu cầu mới #%d · %s · %s", l.ID, l.Name, need)
+	kicker, lead := "Yêu cầu mới từ website", "Có khách vừa để lại thông tin trên website 3RDHub Vietnam. Liên hệ sớm để không lỡ cơ hội."
+	if isJobLead(l) {
+		subject = fmt.Sprintf("📄 Hồ sơ ứng tuyển #%d · %s · %s", l.ID, l.Name, strings.TrimPrefix(need, jobNeedPrefix))
+		kicker, lead = "Hồ sơ ứng tuyển mới", "Có ứng viên vừa nộp hồ sơ trên trang Tuyển dụng của website 3RDHub Vietnam."
+	}
 	rows := append(leadRows(l, false), mailRow{K: "Thời gian", V: time.Unix(l.TS, 0).In(vnZone()).Format("15:04 · 02/01/2006")})
-	html = renderMail(mailData{B: b, Lang: "vi", Pre: l.Name + " · " + l.Phone + " · " + need, Kicker: "Yêu cầu mới từ website", Title: l.Name + " vừa gửi yêu cầu",
-		Lead: "Có khách vừa để lại thông tin trên website 3RDHub Vietnam. Liên hệ sớm để không lỡ cơ hội.", Rows: rows, CTA: "Mở trong CMS", URL: cms + "/#leads",
+	html = renderMail(mailData{B: b, Lang: "vi", Pre: l.Name + " · " + l.Phone + " · " + need, Kicker: kicker, Title: l.Name + " vừa gửi yêu cầu",
+		Lead: lead, Rows: rows, CTA: "Mở trong CMS", URL: cms + "/#leads",
 		Note: replyNote(l)})
 	var t strings.Builder
 	t.WriteString("Yêu cầu mới từ website 3RDHub Vietnam\n\n")
@@ -332,8 +337,30 @@ func replyNote(l leadRow) string {
 }
 
 // customerMail là thư xác nhận gửi khách (theo ngôn ngữ khách đang dùng trên website).
+// jobNeedPrefix đánh dấu yêu cầu là hồ sơ ứng tuyển từ trang Tuyển dụng (cột need = "Ứng tuyển: <vị trí>").
+const jobNeedPrefix = "Ứng tuyển: "
+
+func isJobLead(l leadRow) bool { return strings.HasPrefix(l.Need, jobNeedPrefix) }
+
 func customerMail(b brand, l leadRow) (subject, text, html string) {
 	en := l.Lang == "en"
+	if isJobLead(l) {
+		pos := strings.TrimPrefix(l.Need, jobNeedPrefix)
+		if en {
+			subject = "We've received your application · 3RDHub Vietnam"
+			html = renderMail(mailData{B: b, Lang: "en", Pre: "Thanks " + l.Name + ", we have your application.", Kicker: "Application received", Title: "Thank you, " + l.Name + ". We have your application",
+				Lead: "Our team will review your profile for \"" + pos + "\" and get back to you if it is a good match. Below is what you sent us.", Rows: leadRows(l, true), Sign: "Best regards,",
+				CTA: "Visit 3RDHub", URL: b.Site, Note: "If you did not submit this application, simply ignore this email."})
+			text = "Thank you, " + l.Name + "!\n\nWe have received your application for " + pos + ".\n\n" + b.Company + " · " + b.Hotline + " · " + b.Email + "\n"
+			return
+		}
+		subject = "3RDHub Vietnam đã nhận hồ sơ ứng tuyển của bạn"
+		html = renderMail(mailData{B: b, Lang: "vi", Pre: "Cảm ơn " + l.Name + ", chúng tôi đã nhận hồ sơ của bạn.", Kicker: "Đã nhận hồ sơ", Title: "Cảm ơn " + l.Name + ", chúng tôi đã nhận được hồ sơ",
+			Lead: "Đội ngũ 3RDVN Technology sẽ xem hồ sơ vị trí \"" + pos + "\" và liên hệ bạn nếu phù hợp. Dưới đây là thông tin bạn đã gửi để tiện đối chiếu.", Rows: leadRows(l, false), Sign: "Trân trọng,",
+			CTA: "Xem 3RDHub Vietnam", URL: b.Site, Note: "Nếu bạn không gửi hồ sơ này, vui lòng bỏ qua email."})
+		text = "Cảm ơn " + l.Name + "!\n\nChúng tôi đã nhận được hồ sơ ứng tuyển vị trí " + pos + " của bạn và sẽ liên hệ nếu phù hợp.\n\n" + b.Company + " · " + b.Hotline + " · " + b.Email + "\n"
+		return
+	}
 	if en {
 		subject = "We've received your request · 3RDHub Vietnam"
 		d := mailData{B: b, Lang: "en", Pre: "Thanks " + l.Name + ", our team will contact you shortly.", Kicker: "Request received", Title: "Thank you, " + l.Name + ". We have your request",

@@ -450,3 +450,21 @@ func TestSampleJobs(t *testing.T) {
 		}
 	}
 }
+
+// Hồ sơ ứng tuyển đi qua /api/lead, thư báo dùng lời lẽ tuyển dụng.
+func TestJobApplicationMail(t *testing.T) {
+	l := leadRow{ID: 7, TS: 1, Name: "Lan", Phone: "0901234567", Email: "lan@example.com", Need: jobNeedPrefix + "Lập trình viên", Message: "CV: https://x.example/cv", Lang: "vi"}
+	b := brand{Site: "https://example.com", Company: "Cty", Hotline: "1", Email: "a@b.c"}
+	sub, txt, html := customerMail(b, l)
+	if !strings.Contains(sub, "hồ sơ ứng tuyển") || !strings.Contains(txt, "Lập trình viên") || strings.Contains(html, "báo giá") {
+		t.Fatalf("thư khách: %q %q", sub, txt)
+	}
+	sub, _, _ = staffMail(b, l, "https://cms.example.com")
+	if !strings.Contains(sub, "Hồ sơ ứng tuyển #7") || !strings.Contains(sub, "Lập trình viên") {
+		t.Fatalf("thư đội ngũ: %q", sub)
+	}
+	l.Need = "Báo giá"
+	if sub, _, _ = staffMail(b, l, "x"); !strings.Contains(sub, "Yêu cầu mới") {
+		t.Fatalf("yêu cầu thường bị đổi: %q", sub)
+	}
+}

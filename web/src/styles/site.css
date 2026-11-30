@@ -885,3 +885,7 @@ a.ftby:hover{color:#fff}
 .jobbd{padding:0 4px 22px;display:grid;gap:14px}
 .jobp{white-space:pre-line;line-height:1.7}
 .jobl{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.6}
+.jobform{display:grid;gap:12px;max-width:640px;background:var(--card,#fff);border-radius:20px;padding:20px}
+.jobform h4{font-size:18px;margin:0}
+.jobok{display:grid;gap:6px;padding:18px 20px;border-radius:20px;background:var(--card,#fff);max-width:640px}
+.jobok b{color:var(--ok)}

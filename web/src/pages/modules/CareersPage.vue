@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import JobApply from '@/components/JobApply.vue'
 import Icon from '@/components/Icon.vue'
 import Page3D from '@/components/Page3D.vue'
 import { usePageFx } from '@/composables/usePageFx'
@@ -9,7 +10,6 @@ const site = useSite()
 const root = ref<HTMLElement | null>(null)
 usePageFx(root)
 const lines = (s?: string) => (s || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
-const subject = (t: string) => encodeURIComponent(site.t('Ứng tuyển') + ': ' + t)
 </script>
 
 <template>
@@ -39,11 +39,11 @@ const subject = (t: string) => encodeURIComponent(site.t('Ứng tuyển') + ': '
           <div class="jobbd">
             <p v-if="j.desc.vi || j.desc.en" class="jobp">{{ site.pick(j.desc) }}</p>
             <ul v-if="lines(site.pick(j.reqs)).length" class="jobl"><li v-for="(l, i) in lines(site.pick(j.reqs))" :key="i">{{ l }}</li></ul>
-            <div class="acts"><a class="btn or" :href="'mailto:' + site.S('email') + '?subject=' + subject(site.pick(j.title))">Gửi CV qua email</a></div>
+            <JobApply :position="j.title.vi" :uid="'ja-' + j.id" />
           </div>
         </details></div>
       </template>
-      <article v-else class="cd ch"><span class="ic"><Icon name="mail" /></span><h3>Hiện chưa có vị trí đang mở</h3><p>Bạn vẫn có thể gửi CV cho chúng tôi, đội ngũ sẽ liên hệ khi có vị trí phù hợp.</p><div class="acts sm"><a class="btn or" :href="'mailto:' + site.S('email') + '?subject=' + subject('CV')">Gửi CV qua email</a></div></article>
+      <article v-else class="cd ch"><span class="ic"><Icon name="mail" /></span><h3>Hiện chưa có vị trí đang mở</h3><p>Bạn vẫn có thể gửi hồ sơ cho chúng tôi, đội ngũ sẽ liên hệ khi có vị trí phù hợp.</p><JobApply :position="'Ứng tuyển chung'" uid="ja-gen" /></article>
     </div>
   </section>
 </template>
