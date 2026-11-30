@@ -37,6 +37,7 @@ export const useAdmin = defineStore('admin', {
     adopt(c: Content) {
       c.ov = c.ov || {}
       c.faq = c.faq || []
+      c.jobs = c.jobs || []
       c.partners = c.partners || []
       c.settings = c.settings || {}
       c.legal = c.legal || {}

@@ -38,6 +38,7 @@ export const BG_AREAS: { id: string; name: string; group: string; sel: string; b
   { id: 'doi-tac', name: 'Đối tác', group: 'Trang con', sel: '#p-doi-tac', bg: 'bokeh|#12A06A|#1BA6D9' },
   { id: 'hoi-dap', name: 'Hỏi đáp', group: 'Trang con', sel: '#p-hoi-dap', bg: 'zig|#FFB238|#FF6A2B' },
   { id: 'lien-he', name: 'Liên hệ', group: 'Trang con', sel: '#p-lien-he', bg: 'topo|#FF4D8D|#FFB238' },
+  { id: 'tuyen-dung', name: 'Tuyển dụng', group: 'Trang con', sel: '#p-tuyen-dung', bg: 'dots|#7B4DFF|#1BA6D9' },
   { id: 'dang-ky', name: 'Đăng ký sản phẩm', group: 'Trang con', sel: '#p-dang-ky', bg: 'sparkle|#FF6A2B|#1BA6D9' },
   { id: 'chinh-sach', name: 'Chính sách, điều khoản', group: 'Trang con', sel: '.legalpg', bg: 'hatch|#5B6279|#7B4DFF' },
 ]

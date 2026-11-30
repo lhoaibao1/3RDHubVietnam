@@ -16,7 +16,7 @@ var settingKeys = []string{"signup_url", "email", "hotline", "hotline_tel", "com
 
 // Giao diện chọn trong CMS (khớp với web/src/lib/look.ts): hiệu ứng cuộn và nền từng khu vực ("hoạ tiết|#màu1|#màu2").
 var scrollFx = map[string]bool{"rise": true, "fade": true, "zoom": true, "pop": true, "slide": true, "flip": true, "tilt": true, "skew": true, "blur": true, "curtain": true, "swing": true, "none": true}
-var bgAreas = []string{"home-biz", "home-tech", "home-partners", "home-faq", "home-contact", "mo-hinh", "advertiser", "san-pham", "bao-gia", "cong-nghe", "doi-tac", "hoi-dap", "lien-he", "dang-ky", "chinh-sach"}
+var bgAreas = []string{"home-biz", "home-tech", "home-partners", "home-faq", "home-contact", "mo-hinh", "advertiser", "san-pham", "bao-gia", "cong-nghe", "doi-tac", "hoi-dap", "lien-he", "tuyen-dung", "dang-ky", "chinh-sach"}
 var bgRe = regexp.MustCompile(`^(grid|dots|polka|sparkle|circuit|rings|waves|topo|diag|hatch|stripes|vlines|checker|zig|cubes|bokeh|aurora|none)(\|#[0-9a-fA-F]{6}){0,2}$`)
 
 func init() {
@@ -186,6 +186,18 @@ type Faq struct {
 	Home bool   `json:"home"`
 }
 
+// Job là một vị trí tuyển dụng (trang Tuyển dụng). Open=false thì ẩn khỏi website nhưng vẫn giữ trong CMS.
+type Job struct {
+	ID    string `json:"id"`
+	Title Pair   `json:"title"`
+	Dept  Pair   `json:"dept"`
+	Loc   Pair   `json:"loc"`
+	Kind  Pair   `json:"kind"`
+	Desc  Pair   `json:"desc"`
+	Reqs  Pair   `json:"reqs"`
+	Open  bool   `json:"open"`
+}
+
 type Partner struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
@@ -218,6 +230,7 @@ type Content struct {
 	Quote    Quote               `json:"quote"`
 	Clients  []Client            `json:"clients"`
 	Product  Product             `json:"product"`
+	Jobs     []Job               `json:"jobs"`
 }
 
 // Defaults là nội dung mặc định nhúng trong chương trình (seed/defaults.json).
@@ -252,6 +265,9 @@ func (c *Content) normalize() {
 	}
 	if c.Faq == nil {
 		c.Faq = []Faq{}
+	}
+	if c.Jobs == nil {
+		c.Jobs = []Job{}
 	}
 	if c.Partners == nil {
 		c.Partners = []Partner{}
@@ -439,6 +455,36 @@ func cleanContent(in any) (Content, error) {
 			return out, bad("Câu hỏi số %d chưa có nhóm", i+1)
 		}
 		out.Faq = append(out.Faq, item)
+	}
+
+	var jobs []any
+	if c["jobs"] != nil {
+		jobs, ok = c["jobs"].([]any)
+		if !ok || len(jobs) > 100 {
+			return out, bad("Danh sách tuyển dụng không hợp lệ")
+		}
+	}
+	for i, raw := range jobs {
+		j, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		item := Job{ID: cleanID(j["id"], fmt.Sprintf("j%d", i+1)), Open: truthy(j["open"])}
+		var err error
+		for _, f := range []struct {
+			dst   *Pair
+			key   string
+			n     int
+			label string
+		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 4000, "Mô tả công việc"}, {&item.Reqs, "reqs", 4000, "Yêu cầu, quyền lợi"}} {
+			if *f.dst, err = pairOf(j[f.key], f.n, f.label); err != nil {
+				return out, err
+			}
+		}
+		if strings.TrimSpace(item.Title.VI) == "" {
+			return out, bad("Vị trí tuyển dụng số %d chưa có tên tiếng Việt", i+1)
+		}
+		out.Jobs = append(out.Jobs, item)
 	}
 
 	var partners []any

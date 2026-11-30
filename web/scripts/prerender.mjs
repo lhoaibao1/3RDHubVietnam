@@ -26,7 +26,7 @@ const orgLd = {
 
 /* nội dung mặc định (cùng nguồn với CMS) để dựng phần chữ cho máy tìm kiếm đọc được khi chưa chạy JavaScript */
 const DEF = JSON.parse(readFileSync(new URL('../../server/seed/defaults.json', import.meta.url), 'utf8'))
-const PRIO = { '': '1.0', 'san-pham': '0.9', baogia: '0.9', advertiser: '0.8', 'mo-hinh': '0.8', 'dang-ky': '0.8', 'cong-nghe': '0.7', 'doi-tac': '0.6', 'hoi-dap': '0.7', 'lien-he': '0.7', 'chinh-sach': '0.4' }
+const PRIO = { '': '1.0', 'san-pham': '0.9', baogia: '0.9', advertiser: '0.8', 'mo-hinh': '0.8', 'dang-ky': '0.8', 'cong-nghe': '0.7', 'doi-tac': '0.6', 'hoi-dap': '0.7', 'tuyen-dung': '0.5', 'lien-he': '0.7', 'chinh-sach': '0.4' }
 const plain = (md) => String(md || '').replace(/\{\{[a-z_]+\}\}/g, '').replace(/[#*_>`]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim()
 
 /** Phần thân dựng sẵn: tiêu đề, mô tả, nội dung chính của trang và liên kết tới mọi trang. Vue thay toàn bộ khi chạy. */

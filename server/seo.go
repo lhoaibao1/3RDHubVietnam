@@ -17,7 +17,7 @@ import (
 // nên website vẫn chạy bình thường khi backend tạm dừng.
 
 // seoPages khớp với các trang trong web/scripts/seo.json ("" là trang chủ = "home").
-var seoPages = []string{"home", "mo-hinh", "advertiser", "san-pham", "cong-nghe", "doi-tac", "hoi-dap", "lien-he", "baogia", "dang-ky",
+var seoPages = []string{"home", "mo-hinh", "advertiser", "san-pham", "cong-nghe", "doi-tac", "hoi-dap", "lien-he", "tuyen-dung", "baogia", "dang-ky",
 	"chinh-sach", "dieu-khoan", "bao-mat", "khieu-nai", "chinh-sach-gia", "chinh-sach-thanh-toan", "dieu-kien-dich-vu", "cung-cap-va-hoan-tien", "ho-tro"}
 
 // Mã xác minh website: khoá cài đặt → tên thẻ meta.

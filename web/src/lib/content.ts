@@ -4,6 +4,7 @@ export type Lang = 'vi' | 'en'
 export interface Pair { vi: string; en?: string; x?: string }
 export interface OvItem { vi?: string; en?: string; x?: string }
 export interface Faq { id: string; cat: Pair; q: Pair; a: Pair; home?: boolean }
+export interface Job { id: string; title: Pair; dept: Pair; loc: Pair; kind: Pair; desc: Pair; reqs: Pair; open?: boolean }
 export interface Partner { id?: string; name: string; url?: string; logo: string; group: Pair }
 export interface LegalDoc { title: Pair; updated: Pair; body: Pair }
 export interface QuotePlan { id: string; name: Pair; price: Pair; unit: Pair; desc: Pair; features: Pair[]; hot?: boolean }
@@ -25,6 +26,7 @@ export interface Content {
   quote?: Quote
   clients?: Client[]
   product?: Product
+  jobs?: Job[]
 }
 
 /** Nội dung mặc định (cùng nguồn với server/seed/defaults.json) để hiện ngay trước khi tải /api/content. */
@@ -47,7 +49,7 @@ export const DEF_SETTINGS: Record<string, string> = {
   dmca_id: '05128573-eeec-4272-ad2b-a37ecfee4803',
 }
 
-export const SLUGS = ['mo-hinh', 'advertiser', 'san-pham', 'cong-nghe', 'doi-tac', 'hoi-dap', 'lien-he'] as const
+export const SLUGS = ['mo-hinh', 'advertiser', 'san-pham', 'cong-nghe', 'doi-tac', 'hoi-dap', 'tuyen-dung', 'lien-he'] as const
 export type Slug = (typeof SLUGS)[number]
 export type LegalKey = 'terms' | 'privacy' | 'complaints' | 'pricing' | 'payment' | 'service' | 'refund' | 'support'
 /** Các chính sách công bố trên website, theo thứ tự hồ sơ thông báo website với Bộ Công Thương. Nội dung sửa trong CMS (tab Điều khoản, chính sách). */
@@ -72,6 +74,7 @@ export const NAV: [Slug, string, string][] = [
   ['cong-nghe', 'Công nghệ', 'Stack, luồng tracking và postback'],
   ['doi-tac', 'Đối tác', 'Ngân hàng, công ty tài chính, mạng affiliate'],
   ['hoi-dap', 'Hỏi đáp', 'Câu hỏi thường gặp theo từng nhóm'],
+  ['tuyen-dung', 'Tuyển dụng', 'Các vị trí đang mở tại 3RDVN Technology'],
   ['lien-he', 'Liên hệ', 'Đăng ký publisher hoặc gửi yêu cầu tư vấn'],
 ]
 

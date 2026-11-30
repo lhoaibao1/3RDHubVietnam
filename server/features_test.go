@@ -408,3 +408,29 @@ func TestEnsureNewProjects(t *testing.T) {
 		t.Fatal("địa chỉ không https phải bị từ chối")
 	}
 }
+
+// Tab Tuyển dụng: lưu qua CMS, tự dịch sang English, công khai qua /api/content.
+func TestJobs(t *testing.T) {
+	a := testApp(t)
+	srv, _ := fakeTranslate(t)
+	a.tr = &translator{client: srv.Client(), url: srv.URL}
+	ck := login(t, a)
+	h := map[string]string{"Cookie": ck, "X-CMS": "1"}
+	r := do(a, "PUT", cms, "/api/admin/content", []byte(`{"content":{"jobs":[{"id":"j1","title":{"vi":"Lập trình viên Go"},"dept":{"vi":"Kỹ thuật"},"open":true}]}}`), h)
+	if r.code != 200 {
+		t.Fatalf("lưu %d %s", r.code, r.body)
+	}
+	g := do(a, "GET", cms, "/api/content", nil, nil)
+	jobs, _ := g.json(t)["jobs"].([]any)
+	if len(jobs) != 1 {
+		t.Fatalf("jobs = %v", g.body)
+	}
+	j := jobs[0].(map[string]any)
+	if j["title"].(map[string]any)["en"] != "EN: Lập trình viên Go" || j["open"] != true {
+		t.Fatalf("job = %v", j)
+	}
+	r = do(a, "PUT", cms, "/api/admin/content", []byte(`{"content":{"jobs":[{"id":"j1","title":{"vi":" "}}]}}`), h)
+	if r.code != 400 {
+		t.Fatalf("thiếu tên vị trí phải bị từ chối, được %d", r.code)
+	}
+}

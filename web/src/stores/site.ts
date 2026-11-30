@@ -4,7 +4,7 @@ import { setMode } from '../three/mode'
 import { isScrollFx } from '../lib/look'
 import { isSceneStyle, type SceneStyle } from '../three/sceneTypes'
 import { transition } from '../lib/transition'
-import { DEFAULTS, DEF_SETTINGS, type Content, type Faq, type Lang, type LegalDoc, type OvItem, type Pair, type Partner, type QuotePlan, type Client, type Module, type QuoteRow, type Project, type Shot } from '../lib/content'
+import { DEFAULTS, DEF_SETTINGS, type Content, type Faq, type Job, type Lang, type LegalDoc, type OvItem, type Pair, type Partner, type QuotePlan, type Client, type Module, type QuoteRow, type Project, type Shot } from '../lib/content'
 
 const EN = en as Record<string, string>
 const CACHE_KEY = '3rd-cms-v1'
@@ -67,6 +67,7 @@ export const useSite = defineStore('site', {
       const v = s.fxOverride || s.cms?.settings?.scroll_fx
       return isScrollFx(v) ? v : 'rise'
     },
+    jobItems(s): Job[] { return (s.cms?.jobs ?? []).filter((j) => j.open !== false) },
     faqItems(s): Faq[] { return s.cms?.faq ?? DEFAULTS.faq },
     projects(s): Project[] { return s.cms?.product?.projects?.length ? s.cms.product.projects : DEFAULTS.product.projects || [] },
     shots(s): Shot[] { return s.cms?.product?.shots ?? DEFAULTS.product.shots ?? [] },
