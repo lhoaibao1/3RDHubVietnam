@@ -210,9 +210,15 @@ func jobSeoFragment(c Content, kind, slug, lang string) string {
 	switch kind {
 	case "t":
 		t := title + " | 3RDHub Vietnam"
+		if o := strings.Join(strings.Fields(pick(job.SEOTitle)), " "); o != "" {
+			t = o
+		}
 		return "<title>" + e(t) + "</title>\n<meta property=\"og:title\" content=\"" + e(t) + "\">\n<meta name=\"twitter:title\" content=\"" + e(t) + "\">"
 	case "d":
 		d := truncRunes(plainText(pick(job.Desc)), 200)
+		if o := strings.Join(strings.Fields(pick(job.SEODesc)), " "); o != "" {
+			d = o
+		}
 		if d == "" {
 			d = "Tuyển dụng " + title + " tại 3RDVN Technology."
 			if en {
@@ -230,6 +236,9 @@ func jobSeoFragment(c Content, kind, slug, lang string) string {
 		img := site + "/og/tuyen-dung.png"
 		if job.Banner != "" {
 			img = site + job.Banner
+		}
+		if job.SEOImage != "" {
+			img = site + job.SEOImage
 		}
 		return "<meta property=\"og:image\" content=\"" + e(img) + "\">\n<meta property=\"og:image:alt\" content=\"" + e(title) + "\">\n<meta name=\"twitter:image\" content=\"" + e(img) + "\">"
 	case "l":

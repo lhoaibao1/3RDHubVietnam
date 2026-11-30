@@ -4,7 +4,7 @@ export type Lang = 'vi' | 'en'
 export interface Pair { vi: string; en?: string; x?: string }
 export interface OvItem { vi?: string; en?: string; x?: string }
 export interface Faq { id: string; cat: Pair; q: Pair; a: Pair; home?: boolean }
-export interface Job { id: string; title: Pair; dept: Pair; loc: Pair; kind: Pair; desc: Pair; reqs: Pair; banner?: string; open?: boolean; slug?: string; posted?: string; deadline?: string; count?: string; salary?: Pair; contact?: Pair }
+export interface Job { id: string; title: Pair; dept: Pair; loc: Pair; kind: Pair; desc: Pair; reqs: Pair; banner?: string; open?: boolean; slug?: string; posted?: string; deadline?: string; count?: string; salary?: Pair; contact?: Pair; seo_title?: Pair; seo_desc?: Pair; seo_image?: string }
 export interface Partner { id?: string; name: string; url?: string; logo: string; group: Pair }
 export interface LegalDoc { title: Pair; updated: Pair; body: Pair }
 export interface QuotePlan { id: string; name: Pair; price: Pair; unit: Pair; desc: Pair; features: Pair[]; hot?: boolean }

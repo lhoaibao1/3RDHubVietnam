@@ -9,6 +9,7 @@ import LiveView from './views/LiveView.vue'
 import TextView from './views/TextView.vue'
 import FaqView from './views/FaqView.vue'
 import JobsView from './views/JobsView.vue'
+import JobSeoView from './views/JobSeoView.vue'
 import PartnersView from './views/PartnersView.vue'
 import ClientsView from './views/ClientsView.vue'
 import QuoteView from './views/QuoteView.vue'
@@ -27,13 +28,14 @@ const a = useAdmin()
 a.boot()
 
 const ALL_GROUPS = (strings as { groups: string[] }).groups
-const VIEWS: Record<string, unknown> = { dash: DashView, live: LiveView, faq: FaqView, jobs: JobsView, partners: PartnersView, clients: ClientsView, quote: QuoteView, product: ModulesView, legal: LegalView, leads: LeadsView, history: HistoryView, look: LookView, bg: BgView, guard: GuardView, email: EmailView }
+const VIEWS: Record<string, unknown> = { dash: DashView, live: LiveView, faq: FaqView, jobs: JobsView, jobseo: JobSeoView, partners: PartnersView, clients: ClientsView, quote: QuoteView, product: ModulesView, legal: LegalView, leads: LeadsView, history: HistoryView, look: LookView, bg: BgView, guard: GuardView, email: EmailView }
 const ICONS: Record<TabKey, string> = {
   dash: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   live: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
   product: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3.3 7.5L12 12l8.7-4.5M12 22V12"/>',
   text: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   faq: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  jobseo: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/>',
   jobs: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
   partners: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/>',
   clients: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',

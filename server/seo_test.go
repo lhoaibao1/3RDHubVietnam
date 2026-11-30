@@ -154,6 +154,23 @@ func TestJobSEO(t *testing.T) {
 			t.Fatalf("vị trí ẩn/không có phải trả rỗng (kind %s)", k)
 		}
 	}
+	// SEO tuỳ chỉnh trong CMS thắng bản tự động
+	c.Jobs[0].SEOTitle = Pair{VI: "Tuyển BD Out Source", EN: "Hiring BD"}
+	c.Jobs[0].SEODesc = Pair{VI: "Mô tả riêng"}
+	c.Jobs[0].SEOImage = "/uploads/share.png"
+	if f := jobSeoFragment(c, "t", "business-development", "vi"); !strings.Contains(f, "<title>Tuyển BD Out Source</title>") {
+		t.Fatalf("seo title: %q", f)
+	}
+	if f := jobSeoFragment(c, "t", "business-development", "en"); !strings.Contains(f, "<title>Hiring BD</title>") {
+		t.Fatalf("seo title en: %q", f)
+	}
+	if f := jobSeoFragment(c, "d", "business-development", "vi"); !strings.Contains(f, `content="Mô tả riêng"`) {
+		t.Fatalf("seo desc: %q", f)
+	}
+	if f := jobSeoFragment(c, "m", "business-development", "vi"); !strings.Contains(f, "/uploads/share.png") || strings.Contains(f, "b.webp") {
+		t.Fatalf("seo image: %q", f)
+	}
+	c.Jobs[0].SEOTitle, c.Jobs[0].SEODesc, c.Jobs[0].SEOImage = Pair{}, Pair{}, ""
 	// qua SSI của trang mẫu
 	page := `<!--# block name="st" --><title>chung</title><!--# endblock --><!--# include virtual="/api/seo/t?p=tuyen-dung-ct&j=$rh_job&l=$rh_lg" stub="st" -->`
 	if out := string(applySSIJob(c, []byte(page), "vi", "business-development")); !strings.Contains(out, "Business Development (Out Source) | 3RDHub") {

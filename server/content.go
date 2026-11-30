@@ -207,6 +207,11 @@ type Job struct {
 	Count    string `json:"count"`
 	Salary   Pair   `json:"salary"`
 	Contact  Pair   `json:"contact"`
+	// SEO riêng của bài (tab "SEO tin tuyển dụng"): tiêu đề, mô tả và ảnh khi chia sẻ link (Zalo, Facebook) hay hiện trên Google.
+	// Để trống thì tự lấy từ tên vị trí, mô tả công việc và banner.
+	SEOTitle Pair   `json:"seo_title"`
+	SEODesc  Pair   `json:"seo_desc"`
+	SEOImage string `json:"seo_image"`
 }
 
 type Partner struct {
@@ -488,12 +493,15 @@ func cleanContent(in any) (Content, error) {
 			key   string
 			n     int
 			label string
-		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 8000, "Mô tả công việc"}, {&item.Reqs, "reqs", 8000, "Yêu cầu, quyền lợi"}, {&item.Salary, "salary", 120, "Mức lương"}, {&item.Contact, "contact", 600, "Thông tin liên hệ"}} {
+		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 8000, "Mô tả công việc"}, {&item.Reqs, "reqs", 8000, "Yêu cầu, quyền lợi"}, {&item.Salary, "salary", 120, "Mức lương"}, {&item.Contact, "contact", 600, "Thông tin liên hệ"}, {&item.SEOTitle, "seo_title", 120, "Tiêu đề SEO"}, {&item.SEODesc, "seo_desc", 320, "Mô tả SEO"}} {
 			if *f.dst, err = pairOf(j[f.key], f.n, f.label); err != nil {
 				return out, err
 			}
 		}
 		if item.Banner, err = cleanAssetPath(j["banner"], "Ảnh banner"); err != nil {
+			return out, err
+		}
+		if item.SEOImage, err = cleanAssetPath(j["seo_image"], "Ảnh chia sẻ"); err != nil {
 			return out, err
 		}
 		if strings.TrimSpace(item.Title.VI) == "" {
@@ -892,7 +900,7 @@ func cleanContent(in any) (Content, error) {
 }
 
 var (
-	assetPathRe = regexp.MustCompile(`^/(?:img|uploads|hub)/[A-Za-z0-9._/-]{1,160}$`)
+	assetPathRe = regexp.MustCompile(`^/(?:img|uploads|hub|og)/[A-Za-z0-9._/-]{1,160}$`)
 	httpsURLRe  = regexp.MustCompile(`^https://[A-Za-z0-9.-]{3,100}(?:/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]{0,200})?$`)
 )
 
@@ -903,7 +911,7 @@ func cleanAssetPath(v any, label string) (string, error) {
 		return "", nil
 	}
 	if !assetPathRe.MatchString(s) || strings.Contains(s, "..") {
-		return "", bad("%s phải là ảnh của website (đường dẫn bắt đầu bằng /img/, /uploads/ hoặc /hub/)", label)
+		return "", bad("%s phải là ảnh của website (đường dẫn bắt đầu bằng /img/, /uploads/, /hub/ hoặc /og/)", label)
 	}
 	return s, nil
 }
