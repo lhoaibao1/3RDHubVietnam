@@ -37,6 +37,12 @@ for k in 'map "$rh_allow$rh_ban_ip$rh_ban_fp$rh_ban_dv$rh_ban_model$rh_ban_ua$rh
   grep -qF -- "$k" "$V" || fail "vhost thiếu khối chống tấn công: $k"
 done
 grep -qF 'map $request_uri $rh_job' "$V" && grep -qF 'try_files /tuyen-dung-ct.html /index.html;' "$V" || fail "vhost thiếu SEO riêng cho trang chi tiết tuyển dụng"
+# nginx thật (nếu máy có): kiểm tra cú pháp vhost vừa sinh. Bản giả ở trên không bắt được lỗi, ví dụ regex có {n,m} phải đặt trong ngoặc kép
+if REALNGX="$(PATH="${PATH#"$T/bin:"}" command -v nginx 2>/dev/null)" && [ -n "$REALNGX" ]; then
+  printf 'events{}\nhttp{\ninclude %s;\n}\n' "$V" > "$T/nginx-check.conf"
+  NOUT="$("$REALNGX" -t -c "$T/nginx-check.conf" 2>&1 || true)"
+  echo "$NOUT" | grep -q 'syntax is ok' || { echo "$NOUT"; fail "nginx thật báo lỗi cú pháp vhost"; }
+fi
 G="$T/etc/nginx/3rdhub-guard"
 for f in allow-ip.conf ban-ip.conf ban-fp.conf ban-dv.conf ban-model.conf ban-ua.conf ban-cc.conf tool-block.conf zones.conf cloudflare.conf reload; do [ -f "$G/$f" ] || fail "thiếu $G/$f"; done
 grep -q 'set_real_ip_from 173.245.48.0/20;' "$G/cloudflare.conf" || grep -q 'set_real_ip_from 104.16.0.0/13;' "$G/cloudflare.conf" || fail "cloudflare.conf thiếu dải IP"

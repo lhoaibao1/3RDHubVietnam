@@ -11,6 +11,8 @@ export const router = createRouter({
   routes: [
     { path: L, name: 'home', component: () => import('./pages/HomePage.vue') },
     { path: `${L}/:slug(${SLUG_RE})`, name: 'module', component: () => import('./pages/ModulePage.vue'), props: true },
+    { path: L + '/tuyen-dung/ung-tuyen', name: 'apply-general', component: () => import('./pages/JobApplyPage.vue'), props: { job: '' } },
+    { path: L + '/tuyen-dung/:job/ung-tuyen', name: 'apply', component: () => import('./pages/JobApplyPage.vue'), props: true },
     { path: L + '/tuyen-dung/:job', name: 'job', component: () => import('./pages/JobPage.vue'), props: true },
     { path: L + '/baogia', name: 'quote', component: () => import('./pages/QuotePage.vue') },
     { path: L + '/dang-ky', name: 'register', component: () => import('./pages/RegisterPage.vue') },

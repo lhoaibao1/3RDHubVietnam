@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import JobApply from '@/components/JobApply.vue'
 import JobBanner from '@/components/JobBanner.vue'
 import Icon from '@/components/Icon.vue'
 import Page3D from '@/components/Page3D.vue'
@@ -50,7 +49,7 @@ usePageFx(root)
           </span>
         </RouterLink>
       </div>
-      <article v-else class="cd ch"><span class="ic"><Icon name="mail" /></span><h3>Hiện chưa có vị trí đang mở</h3><p>Bạn vẫn có thể gửi hồ sơ cho chúng tôi, đội ngũ sẽ liên hệ khi có vị trí phù hợp.</p><JobApply :position="'Ứng tuyển chung'" uid="ja-gen" /></article>
+      <article v-else class="cd ch"><span class="ic"><Icon name="mail" /></span><h3>Hiện chưa có vị trí đang mở</h3><p>Bạn vẫn có thể gửi hồ sơ cho chúng tôi, đội ngũ sẽ liên hệ khi có vị trí phù hợp.</p><div class="acts sm"><RouterLink class="btn or" to="/tuyen-dung/ung-tuyen">Gửi hồ sơ cho chúng tôi</RouterLink></div></article>
     </div>
   </section>
 </template>

@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import JobBanner from '@/components/JobBanner.vue'
-import JobApply from '@/components/JobApply.vue'
 import JobMeta from '@/components/JobMeta.vue'
 import { usePageFx } from '@/composables/usePageFx'
 import { jobSlug, isExpired } from '@/lib/jobs'
@@ -22,7 +21,6 @@ const rich = (s?: string, bullets = false) => {
   if (bullets && !/^(#|[-*]\s|\d+[.)]\s|!\[)/m.test(t)) return renderRich(t.split('\n').filter((x) => x.trim()).map((x) => '- ' + x.trim()).join('\n'))
   return renderRich(t)
 }
-const toForm = () => document.getElementById('ung-tuyen')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 </script>
 
 <template>
@@ -43,18 +41,15 @@ const toForm = () => document.getElementById('ung-tuyen')?.scrollIntoView({ beha
         <article class="jmain">
           <div v-if="site.pick(j.desc)" class="jsec"><h2>Mô tả công việc</h2><!-- eslint-disable-next-line vue/no-v-html --><div class="lbody jobrt" v-html="rich(site.pick(j.desc))" /></div>
           <div v-if="site.pick(j.reqs)" class="jsec"><h2>Yêu cầu và quyền lợi</h2><!-- eslint-disable-next-line vue/no-v-html --><div class="lbody jobrt" v-html="rich(site.pick(j.reqs), true)" /></div>
-          <div id="ung-tuyen" class="jsec">
-            <h2>Nộp hồ sơ</h2>
-            <p v-if="expired" class="sub">{{ site.t('Vị trí đã hết hạn nộp hồ sơ. Bạn có thể liên hệ trực tiếp để hỏi thêm.') }}</p>
-            <JobApply v-else :position="j.title.vi" :uid="'ja-' + j.id" />
-          </div>
+          <div v-if="!expired" class="jsec jcta"><RouterLink class="btn or" :to="'/tuyen-dung/' + props.job + '/ung-tuyen'">Ứng tuyển ngay</RouterLink></div>
+          <p v-else class="jexp">{{ site.t('Vị trí đã hết hạn nộp hồ sơ. Bạn có thể liên hệ trực tiếp để hỏi thêm.') }}</p>
         </article>
 
         <aside class="jside">
           <div class="cd">
             <h3>Thông tin tuyển dụng</h3>
             <JobMeta :job="j" full />
-            <a v-if="!expired" class="btn or" href="#ung-tuyen" @click.prevent="toForm">Ứng tuyển ngay</a>
+            <RouterLink v-if="!expired" class="btn or" :to="'/tuyen-dung/' + props.job + '/ung-tuyen'">Ứng tuyển ngay</RouterLink>
           </div>
           <div class="cd">
             <h3>Liên hệ</h3>
