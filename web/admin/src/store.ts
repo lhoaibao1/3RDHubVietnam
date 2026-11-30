@@ -87,16 +87,17 @@ export const useAdmin = defineStore('admin', {
       history.replaceState(null, '', '#' + tab)
       window.scrollTo(0, 0)
     },
-    async save() {
+    /** translate=false: chỉ lưu, không tự dịch sang English. */
+    async save(translate = true) {
       if (!this.content) return
       this.saving = true
       try {
-        const r = await api<{ content: Content; updated: number; translated?: number; translate_failed?: number }>('PUT', 'content', { content: this.content, note: 'Cập nhật nội dung' })
+        const r = await api<{ content: Content; updated: number; translated?: number; translate_failed?: number }>('PUT', 'content', { content: this.content, note: 'Cập nhật nội dung', translate })
         this.adopt(r.content)
         this.updated = r.updated
         const tr = r.translated ? ` Đã tự dịch ${r.translated} đoạn sang tiếng Anh.` : ''
         const bad = r.translate_failed ? ` ${r.translate_failed} đoạn chưa dịch được, sẽ dịch lại ở lần lưu sau.` : ''
-        this.say('Đã lưu. Website cập nhật ngay.' + tr + bad, !!r.translate_failed)
+        this.say('Đã lưu' + (translate ? '' : ' (không dịch)') + '. Website cập nhật ngay.' + tr + bad, !!r.translate_failed)
       } catch (e) {
         this.say((e as Error).message, true)
       } finally {

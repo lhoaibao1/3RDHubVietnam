@@ -195,7 +195,9 @@ type Job struct {
 	Kind  Pair   `json:"kind"`
 	Desc  Pair   `json:"desc"`
 	Reqs  Pair   `json:"reqs"`
-	Open  bool   `json:"open"`
+	// Banner là ảnh đầu bài tuyển dụng (đường dẫn ảnh của website, không bắt buộc)
+	Banner string `json:"banner"`
+	Open   bool   `json:"open"`
 }
 
 type Partner struct {
@@ -477,10 +479,13 @@ func cleanContent(in any) (Content, error) {
 			key   string
 			n     int
 			label string
-		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 4000, "Mô tả công việc"}, {&item.Reqs, "reqs", 4000, "Yêu cầu, quyền lợi"}} {
+		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 8000, "Mô tả công việc"}, {&item.Reqs, "reqs", 8000, "Yêu cầu, quyền lợi"}} {
 			if *f.dst, err = pairOf(j[f.key], f.n, f.label); err != nil {
 				return out, err
 			}
+		}
+		if item.Banner, err = cleanAssetPath(j["banner"], "Ảnh banner"); err != nil {
+			return out, err
 		}
 		if strings.TrimSpace(item.Title.VI) == "" {
 			return out, bad("Vị trí tuyển dụng số %d chưa có tên tiếng Việt", i+1)

@@ -4,12 +4,18 @@ import JobApply from '@/components/JobApply.vue'
 import Icon from '@/components/Icon.vue'
 import Page3D from '@/components/Page3D.vue'
 import { usePageFx } from '@/composables/usePageFx'
+import { renderRich } from '@/lib/markdown'
 import { useSite } from '@/stores/site'
 
 const site = useSite()
 const root = ref<HTMLElement | null>(null)
 usePageFx(root)
-const lines = (s?: string) => (s || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
+/** Nội dung viết bằng công cụ của CMS (đậm, danh sách, ảnh...). Bài cũ viết mỗi dòng một ý, không dấu đầu dòng, thì vẫn hiện thành danh sách. */
+const rich = (s?: string, bullets = false) => {
+  const t = (s || '').trim()
+  if (bullets && !/^(#|[-*]\s|\d+[.)]\s|!\[)/m.test(t)) return renderRich(t.split('\n').filter((x) => x.trim()).map((x) => '- ' + x.trim()).join('\n'))
+  return renderRich(t)
+}
 </script>
 
 <template>
@@ -37,8 +43,11 @@ const lines = (s?: string) => (s || '').split('\n').map((x) => x.replace(/^\s*[-
         <div class="fq2"><details v-for="j in site.jobItems" :key="j.id" class="job">
           <summary><span>{{ site.pick(j.title) }}<small>{{ [site.pick(j.dept), site.pick(j.loc), site.pick(j.kind)].filter(Boolean).join(' · ') }}</small></span></summary>
           <div class="jobbd">
-            <p v-if="j.desc.vi || j.desc.en" class="jobp">{{ site.pick(j.desc) }}</p>
-            <ul v-if="lines(site.pick(j.reqs)).length" class="jobl"><li v-for="(l, i) in lines(site.pick(j.reqs))" :key="i">{{ l }}</li></ul>
+            <img v-if="j.banner" class="jobban" :src="j.banner" alt="" loading="lazy">
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div v-if="site.pick(j.desc)" class="lbody jobrt" v-html="rich(site.pick(j.desc))" />
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div v-if="site.pick(j.reqs)" class="lbody jobrt" v-html="rich(site.pick(j.reqs), true)" />
             <JobApply :position="j.title.vi" :uid="'ja-' + j.id" />
           </div>
         </details></div>

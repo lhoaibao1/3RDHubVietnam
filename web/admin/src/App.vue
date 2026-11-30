@@ -87,6 +87,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
         <div class="savebar" :class="{ on: a.dirty }" role="status">
           <span>Có thay đổi chưa lưu</span>
           <button class="btn gh sm" type="button" @click="a.discard()">Bỏ</button>
+          <button class="btn gh sm" type="button" :disabled="a.saving" title="Chỉ lưu, không tự dịch. Chữ English giữ nguyên như đang có" @click="a.save(false)">Lưu, không dịch</button>
           <button class="btn sm save" type="button" :disabled="a.saving" title="Chữ tiếng Anh còn trống sẽ được tự dịch từ tiếng Việt rồi lưu" @click="a.save()">{{ a.saving ? 'Đang dịch và lưu…' : 'Dịch sang English và lưu' }}</button>
         </div>
       </div>

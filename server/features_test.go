@@ -468,3 +468,24 @@ func TestJobApplicationMail(t *testing.T) {
 		t.Fatalf("yêu cầu thường bị đổi: %q", sub)
 	}
 }
+
+// "Lưu, không dịch": translate=false giữ nguyên English đang có (kể cả trống); banner chỉ nhận ảnh của website.
+func TestSaveWithoutTranslate(t *testing.T) {
+	a := testApp(t)
+	srv, calls := fakeTranslate(t)
+	a.tr = &translator{client: srv.Client(), url: srv.URL}
+	ck := login(t, a)
+	h := map[string]string{"Cookie": ck, "X-CMS": "1"}
+	r := do(a, "PUT", cms, "/api/admin/content", []byte(`{"translate":false,"content":{"jobs":[{"id":"j1","title":{"vi":"Kế toán"},"banner":"/uploads/a.webp","desc":{"vi":"**Đậm**\n\n![x](/uploads/a.webp)"},"open":true}]}}`), h)
+	if r.code != 200 || *calls != 0 {
+		t.Fatalf("lưu không dịch: %d %s, gọi dịch %d lần", r.code, r.body, *calls)
+	}
+	j := r.json(t)["content"].(map[string]any)["jobs"].([]any)[0].(map[string]any)
+	if j["title"].(map[string]any)["en"] != "" || j["banner"] != "/uploads/a.webp" {
+		t.Fatalf("job = %v", j)
+	}
+	r = do(a, "PUT", cms, "/api/admin/content", []byte(`{"content":{"jobs":[{"id":"j1","title":{"vi":"Kế toán"},"banner":"https://evil.example/x.png"}]}}`), h)
+	if r.code != 400 {
+		t.Fatalf("banner ngoài phải bị từ chối, được %d", r.code)
+	}
+}

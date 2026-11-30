@@ -1,8 +1,14 @@
 // Chuyển nội dung pháp lý (markdown đơn giản: ##, ###, danh sách "-", **đậm**, [chữ](link)) sang HTML an toàn.
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 
-function inline(t: string): string {
-  const x = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+const IMG_RE = /!\[([^\]]*)\]\((\/(?:uploads|img|hub)\/[A-Za-z0-9._\/-]+)\)/g
+
+function inline(t: string, rich = false): string {
+  let x = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  if (rich) {
+    x = x.replace(IMG_RE, '<img src="$2" alt="$1" loading="lazy">')
+    x = x.replace(/(^|[^*])\*([^\s*][^*]*?)\*(?!\*)/g, '$1<em>$2</em>')
+  }
   return x.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+|\/[A-Za-z0-9\-\/#?=&._]*)\)/g, (_m, a, b) => (b.startsWith('/') ? `<a href="${b}">${a}</a>` : `<a href="${b}" target="_blank" rel="noopener">${a}</a>`))
 }
 
@@ -11,18 +17,23 @@ export function fillTokens(text: string, get: (key: string) => string): string {
   return text.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, k) => get(k) || m)
 }
 
-export function renderLegal(text: string): string {
+/** Bản có thêm ảnh ![mô tả](/uploads/...), chữ nghiêng *x*, danh sách số 1. 2. dùng cho bài tuyển dụng. */
+export const renderRich = (text: string) => renderLegal(text, true)
+
+export function renderLegal(text: string, rich = false): string {
   const out: string[] = []
   let para: string[] = []
   let ul = false
-  const flushPara = () => { if (para.length) { out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = [] } }
-  const endList = () => { if (ul) { out.push('</ul>'); ul = false } }
+  let ol = false
+  const flushPara = () => { if (para.length) { out.push('<p>' + para.map((q) => inline(q, rich)).join('<br>') + '</p>'); para = [] } }
+  const endList = () => { if (ul) { out.push('</ul>'); ul = false } if (ol) { out.push('</ol>'); ol = false } }
   for (const l of String(text || '').replace(/\r/g, '').split('\n')) {
     let m: RegExpMatchArray | null
     if (!l.trim()) { flushPara(); endList() }
-    else if ((m = l.match(/^###\s+(.*)/))) { flushPara(); endList(); out.push('<h3>' + inline(m[1]) + '</h3>') }
-    else if ((m = l.match(/^##\s+(.*)/))) { flushPara(); endList(); out.push('<h2>' + inline(m[1]) + '</h2>') }
-    else if ((m = l.match(/^[-*]\s+(.*)/))) { flushPara(); if (!ul) { out.push('<ul>'); ul = true } out.push('<li>' + inline(m[1]) + '</li>') }
+    else if ((m = l.match(/^###\s+(.*)/))) { flushPara(); endList(); out.push('<h3>' + inline(m[1], rich) + '</h3>') }
+    else if ((m = l.match(/^##\s+(.*)/))) { flushPara(); endList(); out.push('<h2>' + inline(m[1], rich) + '</h2>') }
+    else if ((m = l.match(/^[-*]\s+(.*)/))) { flushPara(); if (ol) endList(); if (!ul) { out.push('<ul>'); ul = true } out.push('<li>' + inline(m[1], rich) + '</li>') }
+    else if (rich && (m = l.match(/^\d+[.)]\s+(.*)/))) { flushPara(); if (ul) endList(); if (!ol) { out.push('<ol>'); ol = true } out.push('<li>' + inline(m[1], rich) + '</li>') }
     else { endList(); para.push(l) }
   }
   flushPara()
