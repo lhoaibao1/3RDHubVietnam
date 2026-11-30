@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import JobApply from '@/components/JobApply.vue'
+import BrandIcon from '@/components/BrandIcon.vue'
 import Icon from '@/components/Icon.vue'
 import Page3D from '@/components/Page3D.vue'
 import { usePageFx } from '@/composables/usePageFx'
-import { renderRich } from '@/lib/markdown'
+import { isExpired, jobSlug } from '@/lib/jobs'
+import JobMeta from '@/components/JobMeta.vue'
 import { useSite } from '@/stores/site'
 
 const site = useSite()
+const jobs = computed(() => [...site.jobItems].sort((a, b) => Number(isExpired(a)) - Number(isExpired(b)) || (b.posted || '').localeCompare(a.posted || '')))
 const root = ref<HTMLElement | null>(null)
 usePageFx(root)
-/** Nội dung viết bằng công cụ của CMS (đậm, danh sách, ảnh...). Bài cũ viết mỗi dòng một ý, không dấu đầu dòng, thì vẫn hiện thành danh sách. */
-const rich = (s?: string, bullets = false) => {
-  const t = (s || '').trim()
-  if (bullets && !/^(#|[-*]\s|\d+[.)]\s|!\[)/m.test(t)) return renderRich(t.split('\n').filter((x) => x.trim()).map((x) => '- ' + x.trim()).join('\n'))
-  return renderRich(t)
-}
 </script>
 
 <template>
@@ -39,19 +36,20 @@ const rich = (s?: string, bullets = false) => {
     <div class="ps" data-cms="jobs">
       <div class="k2">Vị trí đang mở</div>
       <h2>Ứng tuyển ngay</h2>
-      <template v-if="site.jobItems.length">
-        <div class="fq2"><details v-for="j in site.jobItems" :key="j.id" class="job">
-          <summary><span>{{ site.pick(j.title) }}<small>{{ [site.pick(j.dept), site.pick(j.loc), site.pick(j.kind)].filter(Boolean).join(' · ') }}</small></span></summary>
-          <div class="jobbd">
-            <img v-if="j.banner" class="jobban" :src="j.banner" alt="" loading="lazy">
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div v-if="site.pick(j.desc)" class="lbody jobrt" v-html="rich(site.pick(j.desc))" />
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div v-if="site.pick(j.reqs)" class="lbody jobrt" v-html="rich(site.pick(j.reqs), true)" />
-            <JobApply :position="j.title.vi" :uid="'ja-' + j.id" />
-          </div>
-        </details></div>
-      </template>
+      <div v-if="jobs.length" class="jgrid">
+        <RouterLink v-for="j in jobs" :key="j.id" class="jcard" :class="{ off: isExpired(j) }" :to="'/tuyen-dung/' + jobSlug(j)">
+          <span class="jbn">
+            <img v-if="j.banner" :src="j.banner" :alt="site.pick(j.title)" loading="lazy">
+            <span v-else class="jph"><BrandIcon /></span>
+            <em v-if="isExpired(j)" class="exp">{{ site.t('Đã hết hạn') }}</em>
+          </span>
+          <span class="jb">
+            <b class="jt">{{ site.pick(j.title) }}</b>
+            <JobMeta :job="j" />
+            <span class="jgo">Xem chi tiết và ứng tuyển <Icon name="chevron-right" /></span>
+          </span>
+        </RouterLink>
+      </div>
       <article v-else class="cd ch"><span class="ic"><Icon name="mail" /></span><h3>Hiện chưa có vị trí đang mở</h3><p>Bạn vẫn có thể gửi hồ sơ cho chúng tôi, đội ngũ sẽ liên hệ khi có vị trí phù hợp.</p><JobApply :position="'Ứng tuyển chung'" uid="ja-gen" /></article>
     </div>
   </section>

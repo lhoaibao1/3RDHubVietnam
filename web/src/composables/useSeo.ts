@@ -2,6 +2,7 @@ import { watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSite } from '@/stores/site'
 import { LEGAL_SLUGS, NAV } from '@/lib/content'
+import { jobSlug } from '@/lib/jobs'
 import { consent } from '@/composables/useConsent'
 import seo from '../../scripts/seo.json'
 
@@ -32,16 +33,21 @@ export function useSeo() {
       if (n) page = site.t(n[1])
     }
     // tiếng Việt: tiêu đề/mô tả riêng từng trang (sửa trong CMS, tab SEO; mặc định theo scripts/seo.json, giống bản dựng sẵn)
+    // trang chi tiết tuyển dụng: tiêu đề và mô tả theo vị trí
+    const jm = /^tuyen-dung\/([a-z0-9-]+)$/.exec(slug)
+    const job = jm ? site.jobItems.find((x) => jobSlug(x) === jm[1]) : undefined
+    if (job) page = site.pick(job.title)
     const key = slug || 'home'
     const def = PAGES[slug] || PAGES['']
     const known = slug in PAGES
     const vi = site.lang === 'vi'
     const homeTitle = key === 'home' ? site.cms?.settings?.site_title || '' : ''
     // tiêu đề/mô tả riêng theo ngôn ngữ (CMS, tab SEO); chưa sửa thì dùng mặc định của ngôn ngữ đó
-    const title = !known
+    const title = job ? `${page} | ${base}` : !known
       ? page ? `${page} · ${base}` : base
       : vi ? site.S('seot_' + key) || homeTitle || def.title : site.S('seot_en_' + key) || def.title_en
-    const desc = (vi
+    const jobDesc = job ? site.pick(job.desc).replace(/[#*_>`!\[\]()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) : ''
+    const desc = (job && jobDesc ? jobDesc : vi
       ? site.S('seod_' + key) || (key === 'home' ? site.S('meta_description') : '') || def.desc
       : site.S('seod_en_' + key) || def.desc_en || def.desc).replace(/\s+/g, ' ').trim()
     document.title = title

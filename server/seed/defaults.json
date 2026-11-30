@@ -1581,6 +1581,9 @@
   "jobs": [
     {
       "id": "j-dev",
+      "slug": "lap-trinh-vien-fullstack",
+      "posted": "2026-11-30",
+      "count": "02",
       "banner": "/img/banner-tuyen-dung-fullstack.webp",
       "title": {
         "vi": "Lập trình viên Fullstack (Go, Vue)",
@@ -1610,6 +1613,9 @@
     },
     {
       "id": "j-bd",
+      "slug": "chuyen-vien-phat-trien-doi-tac",
+      "posted": "2026-11-30",
+      "count": "01",
       "banner": "/img/banner-tuyen-dung-doi-tac.webp",
       "title": {
         "vi": "Chuyên viên Phát triển đối tác",
@@ -1639,6 +1645,9 @@
     },
     {
       "id": "j-cs",
+      "slug": "chuyen-vien-ho-tro-publisher",
+      "posted": "2026-11-30",
+      "count": "01",
       "banner": "/img/banner-tuyen-dung-ho-tro.webp",
       "title": {
         "vi": "Chuyên viên Hỗ trợ publisher",

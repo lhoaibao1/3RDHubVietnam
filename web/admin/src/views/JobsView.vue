@@ -8,11 +8,12 @@ import { api } from '../api'
 const a = useAdmin()
 const jobs = computed(() => a.content!.jobs!)
 const open = reactive<Record<string, boolean>>({})
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 const uid = () => 'j' + Math.random().toString(36).slice(2, 8)
 
 function add() {
   const id = uid()
-  jobs.value.push({ id, title: { vi: '', en: '' }, dept: { vi: '', en: '' }, loc: { vi: 'Đà Nẵng', en: 'Da Nang' }, kind: { vi: 'Toàn thời gian', en: 'Full-time' }, desc: { vi: '', en: '' }, reqs: { vi: '', en: '' }, open: true })
+  jobs.value.push({ id, title: { vi: '', en: '' }, dept: { vi: '', en: '' }, loc: { vi: 'Đà Nẵng', en: 'Da Nang' }, kind: { vi: 'Toàn thời gian', en: 'Full-time' }, salary: { vi: '', en: '' }, contact: { vi: '', en: '' }, slug: '', posted: today(), deadline: '', count: '1', desc: { vi: '', en: '' }, reqs: { vi: '', en: '' }, open: true })
   open[id] = true
 }
 function move(i: number, d: number) {
@@ -41,7 +42,7 @@ const en = (p: { vi: string; en?: string }) => p.en ?? ''
 <template>
   <div class="bar">
     <button class="btn" type="button" @click="add">+ Thêm vị trí</button>
-    <span class="sub" style="margin:0">{{ jobs.length }} vị trí. Vị trí bỏ dấu "Đang tuyển" sẽ ẩn khỏi website. Ứng viên gửi CV qua email liên hệ ở tab "Công ty, liên hệ, MXH". Mô tả có công cụ viết: đậm, tiêu đề, danh sách, liên kết, ảnh. Bấm "Lưu, không dịch" nếu không muốn tự dịch.</span>
+    <span class="sub" style="margin:0">{{ jobs.length }} vị trí. Mỗi vị trí có trang riêng /tuyen-dung/địa-chỉ-bài. Bỏ dấu "Đang tuyển" thì ẩn khỏi website; quá hạn nộp thì hiện "Đã hết hạn" và không nhận hồ sơ. Email và hotline ở bài lấy từ tab "Công ty, liên hệ, MXH". Mô tả có công cụ viết: đậm, tiêu đề, danh sách, liên kết, ảnh. Bấm "Lưu, không dịch" nếu không muốn tự dịch.</span>
   </div>
   <div v-if="!jobs.length" class="empty">Chưa có vị trí nào. Website đang hiện "chưa có vị trí đang mở" kèm email để gửi CV.</div>
   <div v-for="(j, i) in jobs" :key="j.id" class="item" :class="{ open: open[j.id] }">
@@ -68,6 +69,22 @@ const en = (p: { vi: string; en?: string }) => p.en ?? ''
       <div class="row2">
         <label class="f">Địa điểm (Tiếng Việt)<input v-model="j.loc.vi" type="text"></label>
         <label class="f">Địa điểm (English)<input v-model="j.loc.en" type="text"></label>
+      </div>
+      <div class="row2">
+        <label class="f">Ngày đăng<input v-model="j.posted" type="date"></label>
+        <label class="f">Hạn nộp hồ sơ (để trống = không giới hạn)<input v-model="j.deadline" type="date"></label>
+      </div>
+      <div class="row2">
+        <label class="f">Số lượng tuyển<input v-model="j.count" type="text" placeholder="Ví dụ: 02"></label>
+        <label class="f">Địa chỉ bài (tự tạo từ tên vị trí nếu để trống)<input v-model="j.slug" type="text" placeholder="lap-trinh-vien-go"></label>
+      </div>
+      <div class="row2">
+        <label class="f">Mức lương (Tiếng Việt, trống = Thoả thuận)<input v-model="j.salary!.vi" type="text" placeholder="Ví dụ: 15 - 25 triệu"></label>
+        <label class="f">Salary (English)<input v-model="j.salary!.en" type="text"></label>
+      </div>
+      <div class="row2">
+        <label class="f">Cách liên hệ riêng cho vị trí này (Tiếng Việt, không bắt buộc)<textarea v-model="j.contact!.vi" rows="2" placeholder="Ví dụ: Zalo 0398 192 414 gặp anh Bảo" /></label>
+        <label class="f">Contact (English)<textarea v-model="j.contact!.en" rows="2" /></label>
       </div>
       <div class="row2">
         <label class="f">Hình thức (Tiếng Việt)<input v-model="j.kind.vi" type="text"></label>

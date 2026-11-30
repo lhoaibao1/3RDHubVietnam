@@ -116,3 +116,44 @@ func (a *App) ensureJobBanners(ctx context.Context) {
 	}
 	_ = kvSetPool(ctx, a.pool, "mig_job_banners", true)
 }
+
+// ensureJobFields điền ngày đăng, số lượng, địa chỉ cho các vị trí mẫu đã lưu trước khi có các trường này (một lần).
+func (a *App) ensureJobFields(ctx context.Context) {
+	var done bool
+	if ok, _ := kvGet(ctx, a.pool, "mig_job_fields", &done); ok && done {
+		return
+	}
+	def, err := loadDefaults()
+	if err != nil {
+		return
+	}
+	c, _, err := a.currentContent(ctx)
+	if err != nil {
+		return
+	}
+	n := 0
+	for i := range c.Jobs {
+		j := &c.Jobs[i]
+		for _, d := range def.Jobs {
+			if d.ID != j.ID {
+				continue
+			}
+			if j.Slug == "" {
+				j.Slug, n = d.Slug, n+1
+			}
+			if j.Posted == "" {
+				j.Posted = d.Posted
+			}
+			if j.Count == "" {
+				j.Count = d.Count
+			}
+		}
+	}
+	if n > 0 {
+		if err := a.saveContent(ctx, c, "Bổ sung ngày đăng, số lượng cho vị trí tuyển dụng mẫu"); err != nil {
+			log.Printf("bổ sung vị trí mẫu: %v", err)
+			return
+		}
+	}
+	_ = kvSetPool(ctx, a.pool, "mig_job_fields", true)
+}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -198,6 +199,14 @@ type Job struct {
 	// Banner là ảnh đầu bài tuyển dụng (đường dẫn ảnh của website, không bắt buộc)
 	Banner string `json:"banner"`
 	Open   bool   `json:"open"`
+	// Slug là phần cuối địa chỉ /tuyen-dung/<slug>; Posted, Deadline dạng YYYY-MM-DD (Deadline trống = không giới hạn);
+	// Count là số lượng cần tuyển (chữ tự do, ví dụ "02"); Salary và Contact (cách liên hệ riêng của vị trí) là chữ hai ngôn ngữ.
+	Slug     string `json:"slug"`
+	Posted   string `json:"posted"`
+	Deadline string `json:"deadline"`
+	Count    string `json:"count"`
+	Salary   Pair   `json:"salary"`
+	Contact  Pair   `json:"contact"`
 }
 
 type Partner struct {
@@ -479,7 +488,7 @@ func cleanContent(in any) (Content, error) {
 			key   string
 			n     int
 			label string
-		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 8000, "Mô tả công việc"}, {&item.Reqs, "reqs", 8000, "Yêu cầu, quyền lợi"}} {
+		}{{&item.Title, "title", 200, "Vị trí"}, {&item.Dept, "dept", 120, "Bộ phận"}, {&item.Loc, "loc", 200, "Địa điểm"}, {&item.Kind, "kind", 80, "Hình thức"}, {&item.Desc, "desc", 8000, "Mô tả công việc"}, {&item.Reqs, "reqs", 8000, "Yêu cầu, quyền lợi"}, {&item.Salary, "salary", 120, "Mức lương"}, {&item.Contact, "contact", 600, "Thông tin liên hệ"}} {
 			if *f.dst, err = pairOf(j[f.key], f.n, f.label); err != nil {
 				return out, err
 			}
@@ -489,6 +498,40 @@ func cleanContent(in any) (Content, error) {
 		}
 		if strings.TrimSpace(item.Title.VI) == "" {
 			return out, bad("Vị trí tuyển dụng số %d chưa có tên tiếng Việt", i+1)
+		}
+		if item.Posted, err = cleanDate(j["posted"], "Ngày đăng"); err != nil {
+			return out, err
+		}
+		if item.Deadline, err = cleanDate(j["deadline"], "Hạn nộp hồ sơ"); err != nil {
+			return out, err
+		}
+		if item.Count, err = str(j["count"], 20, "Số lượng tuyển"); err != nil {
+			return out, err
+		}
+		item.Count = strings.TrimSpace(item.Count)
+		if item.Posted != "" && item.Deadline != "" && item.Deadline < item.Posted {
+			return out, bad("Vị trí \"%s\": hạn nộp hồ sơ phải sau ngày đăng", item.Title.VI)
+		}
+		slug, _ := j["slug"].(string)
+		item.Slug = slugify(slug)
+		if item.Slug == "" {
+			item.Slug = slugify(item.Title.VI)
+		}
+		if item.Slug == "" {
+			item.Slug = item.ID
+		}
+		base := item.Slug
+		for n := 2; ; n++ { // trùng địa chỉ thì thêm số
+			dup := false
+			for _, o := range out.Jobs {
+				if o.Slug == item.Slug {
+					dup = true
+				}
+			}
+			if !dup {
+				break
+			}
+			item.Slug = fmt.Sprintf("%s-%d", base, n)
 		}
 		out.Jobs = append(out.Jobs, item)
 	}
@@ -873,6 +916,40 @@ func cleanHTTPS(v any, label string) (string, error) {
 	}
 	if !httpsURLRe.MatchString(s) {
 		return "", bad("%s phải là địa chỉ bắt đầu bằng https://", label)
+	}
+	return s, nil
+}
+
+var viLatin = strings.NewReplacer(
+	"à", "a", "á", "a", "ạ", "a", "ả", "a", "ã", "a", "â", "a", "ầ", "a", "ấ", "a", "ậ", "a", "ẩ", "a", "ẫ", "a", "ă", "a", "ằ", "a", "ắ", "a", "ặ", "a", "ẳ", "a", "ẵ", "a",
+	"è", "e", "é", "e", "ẹ", "e", "ẻ", "e", "ẽ", "e", "ê", "e", "ề", "e", "ế", "e", "ệ", "e", "ể", "e", "ễ", "e",
+	"ì", "i", "í", "i", "ị", "i", "ỉ", "i", "ĩ", "i",
+	"ò", "o", "ó", "o", "ọ", "o", "ỏ", "o", "õ", "o", "ô", "o", "ồ", "o", "ố", "o", "ộ", "o", "ổ", "o", "ỗ", "o", "ơ", "o", "ờ", "o", "ớ", "o", "ợ", "o", "ở", "o", "ỡ", "o",
+	"ù", "u", "ú", "u", "ụ", "u", "ủ", "u", "ũ", "u", "ư", "u", "ừ", "u", "ứ", "u", "ự", "u", "ử", "u", "ữ", "u",
+	"ỳ", "y", "ý", "y", "ỵ", "y", "ỷ", "y", "ỹ", "y", "đ", "d")
+
+var jobSlugRe = regexp.MustCompile(`[^a-z0-9]+`)
+
+// slugify đổi chữ (có dấu tiếng Việt) thành phần địa chỉ: "Lập trình viên Go" -> "lap-trinh-vien-go".
+func slugify(s string) string {
+	s = viLatin.Replace(strings.ToLower(strings.TrimSpace(s)))
+	s = strings.Trim(jobSlugRe.ReplaceAllString(s, "-"), "-")
+	if len(s) > 60 {
+		s = strings.Trim(s[:60], "-")
+	}
+	return s
+}
+
+var dateRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+
+// cleanDate nhận ngày dạng YYYY-MM-DD (hoặc trống).
+func cleanDate(v any, label string) (string, error) {
+	s, _ := v.(string)
+	if s = strings.TrimSpace(s); s == "" {
+		return "", nil
+	}
+	if _, err := time.Parse("2006-01-02", s); err != nil || !dateRe.MatchString(s) {
+		return "", bad("%s phải là ngày hợp lệ (năm-tháng-ngày)", label)
 	}
 	return s, nil
 }

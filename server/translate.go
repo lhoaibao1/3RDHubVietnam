@@ -270,7 +270,7 @@ func (a *App) autoTranslate(ctx context.Context, c *Content, prev Content) (done
 	for i := range c.Jobs {
 		j := &c.Jobs[i]
 		pj, has := jb[j.ID]
-		jobs = append(jobs, pairJob(&j.Title, pairPtr(has, &pj.Title)), pairJob(&j.Dept, pairPtr(has, &pj.Dept)), pairJob(&j.Loc, pairPtr(has, &pj.Loc)), pairJob(&j.Kind, pairPtr(has, &pj.Kind)), pairJob(&j.Desc, pairPtr(has, &pj.Desc)), pairJob(&j.Reqs, pairPtr(has, &pj.Reqs)))
+		jobs = append(jobs, pairJob(&j.Title, pairPtr(has, &pj.Title)), pairJob(&j.Dept, pairPtr(has, &pj.Dept)), pairJob(&j.Loc, pairPtr(has, &pj.Loc)), pairJob(&j.Kind, pairPtr(has, &pj.Kind)), pairJob(&j.Desc, pairPtr(has, &pj.Desc)), pairJob(&j.Reqs, pairPtr(has, &pj.Reqs)), pairJob(&j.Salary, pairPtr(has, &pj.Salary)), pairJob(&j.Contact, pairPtr(has, &pj.Contact)))
 	}
 	pt := map[string]Partner{}
 	for _, p := range prev.Partners {

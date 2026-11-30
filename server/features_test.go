@@ -513,3 +513,35 @@ func TestJobBanners(t *testing.T) {
 		}
 	}
 }
+
+// Vị trí tuyển dụng: địa chỉ bài tự tạo (không dấu, không trùng), ngày hợp lệ, hạn sau ngày đăng.
+func TestJobFields(t *testing.T) {
+	a := testApp(t)
+	ck := login(t, a)
+	h := map[string]string{"Cookie": ck, "X-CMS": "1"}
+	put := func(jobs string) (int, map[string]any) {
+		r := do(a, "PUT", cms, "/api/admin/content", []byte(`{"translate":false,"content":{"jobs":`+jobs+`}}`), h)
+		if r.code != 200 {
+			return r.code, nil
+		}
+		return r.code, r.json(t)
+	}
+	code, j := put(`[{"id":"a","title":{"vi":"Lập trình viên Đồ họa"},"posted":"2026-11-30","deadline":"2026-12-31","count":" 02 ","open":true},{"id":"b","title":{"vi":"Lập trình viên Đồ họa"},"open":true}]`)
+	if code != 200 {
+		t.Fatalf("lưu %d", code)
+	}
+	jobs := j["content"].(map[string]any)["jobs"].([]any)
+	s0, s1 := jobs[0].(map[string]any), jobs[1].(map[string]any)
+	if s0["slug"] != "lap-trinh-vien-do-hoa" || s1["slug"] != "lap-trinh-vien-do-hoa-2" || s0["count"] != "02" {
+		t.Fatalf("slug/count: %v %v", s0, s1)
+	}
+	for _, bad := range []string{
+		`[{"id":"a","title":{"vi":"X"},"posted":"30/11/2026"}]`,
+		`[{"id":"a","title":{"vi":"X"},"posted":"2026-12-10","deadline":"2026-12-01"}]`,
+		`[{"id":"a","title":{"vi":"X"},"deadline":"2026-02-31"}]`,
+	} {
+		if code, _ := put(bad); code != 400 {
+			t.Fatalf("phải từ chối %s, được %d", bad, code)
+		}
+	}
+}

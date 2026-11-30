@@ -893,3 +893,45 @@ a.ftby:hover{color:#fff}
 .jobrt img{max-width:100%;border-radius:14px;margin:6px 0}
 .jobrt h2{font-size:20px;margin:16px 0 6px}.jobrt h3{font-size:17px;margin:12px 0 4px}
 .jobrt ul,.jobrt ol{padding-left:22px;display:grid;gap:6px;margin:6px 0}
+
+/* Tuyển dụng: danh sách thẻ và trang chi tiết */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px;margin-top:26px}
+.jcard{display:grid;grid-template-rows:auto 1fr;background:var(--card,#fff);border-radius:24px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 6px 24px rgba(11,42,111,.08);transition:transform .25s,box-shadow .25s}
+.jcard:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(11,42,111,.16)}
+.jcard.off{opacity:.62}
+.jbn{position:relative;display:block;aspect-ratio:16/5;background:linear-gradient(120deg,#0B2A6F,#2E5BD8);overflow:hidden}
+.jbn img{width:100%;height:100%;object-fit:cover;display:block}
+.jph{display:grid;place-items:center;height:100%;color:#fff}.jph svg{height:46px;width:auto;opacity:.9}
+.jbn .exp,.jmeta .exp{background:#D93A4A;color:#fff;font-style:normal;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.jbn .exp{position:absolute;right:12px;top:12px}
+.jb{display:grid;gap:12px;padding:18px 20px 20px;align-content:start}
+.jt{font-size:20px;line-height:1.3}
+.jgo{display:flex;align-items:center;gap:4px;color:var(--or,#FF6A2B);font-weight:800;font-size:14.5px}
+.jmeta{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.jmeta li{display:grid;grid-template-columns:20px auto 1fr;gap:4px 10px;align-items:baseline;font-size:14px}
+.jmeta li>svg{width:16px;height:16px;align-self:center;color:var(--or,#FF6A2B)}
+.jmeta small{opacity:.65;font-weight:700}.jmeta b{font-weight:800;text-align:right;min-width:0;overflow-wrap:anywhere}
+.jmeta li .soon{grid-column:2/4;justify-self:end;color:var(--or,#FF6A2B);font-style:normal;font-weight:800;font-size:12.5px}
+.jmeta li .exp{grid-column:2/4;justify-self:end}
+.jmeta a{color:inherit}
+.jcard .jmeta li{grid-template-columns:18px auto 1fr}
+.jobpg{padding-top:130px}
+.jback{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:14.5px;text-decoration:none;color:inherit;opacity:.75;margin-bottom:18px}
+.jback svg{transform:rotate(180deg);width:16px}
+.jhero{width:100%;aspect-ratio:16/5;object-fit:cover;border-radius:26px;display:block;margin-bottom:26px}
+.jhead h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:6px 0 0}
+.jexp{color:#D93A4A;font-weight:800;margin-top:10px}
+.jcols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:34px;margin-top:30px;align-items:start}
+.jsec{margin-bottom:34px}.jsec h2{font-size:24px;margin:0 0 12px}
+.jside{display:grid;gap:18px;position:sticky;top:96px}
+.jside .cd{display:grid;gap:14px}.jside h3{margin:0;font-size:18px}
+.jct{white-space:pre-line;font-weight:700;line-height:1.6;margin:0}
+.jnf{padding:34px}
+@media(max-width:900px){.jcols{grid-template-columns:1fr}.jside{position:static}.jobpg{padding-top:92px}.jgrid{grid-template-columns:1fr}}
+.jcard .jmeta{grid-template-columns:1fr 1fr;gap:10px 14px}
+.jcard .jmeta li{grid-template-columns:18px 1fr;gap:0 8px;align-items:start}
+.jcard .jmeta li small{grid-column:2;font-size:12px}
+.jcard .jmeta li b{grid-column:2;text-align:left;font-size:14px}
+.jcard .jmeta li>svg{grid-row:1/3;align-self:start;margin-top:2px}
+.jcard .jmeta li .soon,.jcard .jmeta li .exp{grid-column:2;justify-self:start;margin-top:2px}
+.jgo svg{width:18px;height:18px;flex:none}.jgo{align-self:end}
