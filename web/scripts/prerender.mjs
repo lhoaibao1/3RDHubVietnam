@@ -88,6 +88,21 @@ for (const [slug, p] of Object.entries(seo.pages)) {
   urls.push({ url, enUrl, img, alt: p.head, prio: PRIO[slug] || '0.3' })
 }
 
+/* Trang mẫu chi tiết một vị trí tuyển dụng (/vi/tuyen-dung/<địa-chỉ-bài>): nginx gửi địa chỉ bài qua $rh_job để máy chủ dựng
+   tiêu đề, mô tả, địa chỉ chuẩn, ảnh chia sẻ và dữ liệu JobPosting theo đúng vị trí. Chưa có thì giữ nội dung chung của trang Tuyển dụng. */
+{
+  let h = readFileSync(OUT + 'tuyen-dung.html', 'utf8')
+  h = h.replace(/\/api\/seo\/([a-z])\?p=tuyen-dung&l=\$rh_lg/g, '/api/seo/$1?p=tuyen-dung-ct&j=$rh_job&l=$rh_lg')
+  const imgRe = /<meta property="og:image" content="([^"]*)">\n<meta property="og:image:alt" content="([^"]*)">/
+  const m = imgRe.exec(h)
+  const tw = /<meta name="twitter:image" content="[^"]*">/.exec(h)
+  if (m && tw) {
+    h = h.replace(imgRe, '').replace(tw[0], '')
+    h = h.replace('</head>', ssi('sm', 'm', 'tuyen-dung', `<meta property="og:image" content="${m[1]}">\n<meta property="og:image:alt" content="${m[2]}">\n${tw[0]}`).replace('p=tuyen-dung&l=', 'p=tuyen-dung-ct&j=$rh_job&l=') + '\n</head>')
+  }
+  writeFileSync(OUT + 'tuyen-dung-ct.html', h)
+}
+
 const today = new Date().toISOString().slice(0, 10)
 const alt = (u) => `<xhtml:link rel="alternate" hreflang="vi" href="${u.url}"/><xhtml:link rel="alternate" hreflang="en" href="${u.enUrl}"/><xhtml:link rel="alternate" hreflang="x-default" href="${u.url}"/>`
 const entry = (loc, u) => `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${u.prio}</priority>${alt(u)}<image:image><image:loc>${u.img}</image:loc></image:image></url>`

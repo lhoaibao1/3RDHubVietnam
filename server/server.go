@@ -246,6 +246,8 @@ func (a *App) fail(w http.ResponseWriter, r *http.Request, code int, msg string)
 	a.sendJSON(w, r, code, map[string]any{"ok": false, "error": msg}, map[string]string{"Cache-Control": "no-store", "Connection": "close"})
 }
 
+var jobPathRe = regexp.MustCompile(`^tuyen-dung/([a-z0-9-]{1,60})/?$`)
+
 var langPrefixRe = regexp.MustCompile(`^/(?:vi|en)(?:/|$)`)
 
 var noStore = map[string]string{"Cache-Control": "no-store"}
@@ -368,7 +370,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.send(w, r, 200, []byte(code), "text/html; charset=utf-8", noStore)
-	case strings.HasPrefix(p, "/api/seo/") && len(p) == len("/api/seo/t") && strings.Contains("tdcvl", p[len(p)-1:]) && get && !a.isAdminHost(r):
+	case strings.HasPrefix(p, "/api/seo/") && len(p) == len("/api/seo/t") && strings.Contains("tdcvlm", p[len(p)-1:]) && get && !a.isAdminHost(r):
 		a.apiSEO(w, r, p[len(p)-1:])
 	case legalPDFRe.MatchString(p) && get:
 		a.apiLegalPDF(w, r)
@@ -395,6 +397,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(p, "/en") {
 			lang = "en"
 		}
+		jobSlug := ""
+		if m := jobPathRe.FindStringSubmatch(name); m != nil { // /tuyen-dung/<địa-chỉ-bài> dùng trang mẫu chi tiết, như nginx
+			jobSlug, name = m[1], "tuyen-dung-ct.html"
+		}
 		if name == "" {
 			name = "index.html"
 		}
@@ -410,7 +416,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			// trang dựng sẵn: xử lý các khối SEO như nginx SSI ở máy chủ thật
 			if b, err := os.ReadFile(filepath.Join(a.cfg.SiteDir, name)); err == nil {
 				c, _, _ := a.currentContent(r.Context())
-				a.send(w, r, 200, applySSI(c, b, lang), "text/html; charset=utf-8", map[string]string{"Cache-Control": "no-cache"})
+				a.send(w, r, 200, applySSIJob(c, b, lang, jobSlug), "text/html; charset=utf-8", map[string]string{"Cache-Control": "no-cache"})
 				return
 			}
 		}

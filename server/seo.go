@@ -156,8 +156,122 @@ func seoFragment(c Content, kind, page, lang string) string {
 	return ""
 }
 
+// seoJobPage là trang mẫu chi tiết tuyển dụng (/tuyen-dung/<địa-chỉ-bài>); nội dung SEO lấy theo vị trí trong CMS.
+const seoJobPage = "tuyen-dung-ct"
+
+var seoJobRe = regexp.MustCompile(`^[a-z0-9-]{1,60}$`)
+
+var mdStripRe = struct{ img, link, marks, sp *regexp.Regexp }{
+	regexp.MustCompile(`!\[[^\]]*\]\([^)]*\)`), regexp.MustCompile(`\[([^\]]+)\]\([^)]*\)`), regexp.MustCompile("[#*_>`]|(?m)^\\s*(?:[-]|\\d+[.)])\\s+"), regexp.MustCompile(`\s+`)}
+
+// plainText bỏ định dạng markdown để làm mô tả SEO.
+func plainText(md string) string {
+	md = mdStripRe.img.ReplaceAllString(md, " ")
+	md = mdStripRe.link.ReplaceAllString(md, "$1")
+	md = mdStripRe.marks.ReplaceAllString(md, " ")
+	return strings.TrimSpace(mdStripRe.sp.ReplaceAllString(md, " "))
+}
+
+func truncRunes(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return strings.TrimSpace(string(r[:n-1])) + "…"
+}
+
+// jobSeoFragment dựng thẻ SEO riêng cho trang chi tiết một vị trí: tiêu đề, mô tả, địa chỉ chuẩn, ảnh chia sẻ (banner), dữ liệu JobPosting.
+// Vị trí không có hoặc đang ẩn thì trả "" (nginx dùng bản mặc định của trang Tuyển dụng).
+func jobSeoFragment(c Content, kind, slug, lang string) string {
+	var job *Job
+	for i := range c.Jobs {
+		if j := &c.Jobs[i]; j.Open && (j.Slug == slug || (j.Slug == "" && j.ID == slug)) {
+			job = j
+		}
+	}
+	if job == nil {
+		return ""
+	}
+	en := lang == "en"
+	pick := func(p Pair) string {
+		if en && p.EN != "" {
+			return p.EN
+		}
+		return p.VI
+	}
+	e := html.EscapeString
+	site := strings.TrimRight(seoSite, "/")
+	lg := "vi"
+	if en {
+		lg = "en"
+	}
+	u := site + "/" + lg + "/tuyen-dung/" + slug
+	title := pick(job.Title)
+	switch kind {
+	case "t":
+		t := title + " | 3RDHub Vietnam"
+		return "<title>" + e(t) + "</title>\n<meta property=\"og:title\" content=\"" + e(t) + "\">\n<meta name=\"twitter:title\" content=\"" + e(t) + "\">"
+	case "d":
+		d := truncRunes(plainText(pick(job.Desc)), 200)
+		if d == "" {
+			d = "Tuyển dụng " + title + " tại 3RDVN Technology."
+			if en {
+				d = "Now hiring: " + title + " at 3RDVN Technology."
+			}
+		}
+		return "<meta name=\"description\" content=\"" + e(d) + "\">\n<meta property=\"og:description\" content=\"" + e(d) + "\">\n<meta name=\"twitter:description\" content=\"" + e(d) + "\">"
+	case "c":
+		loc, alt := "vi_VN", "en_US"
+		if en {
+			loc, alt = "en_US", "vi_VN"
+		}
+		return "<link rel=\"canonical\" href=\"" + e(u) + "\">\n<meta property=\"og:url\" content=\"" + e(u) + "\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:locale\" content=\"" + loc + "\">\n<meta property=\"og:locale:alternate\" content=\"" + alt + "\">"
+	case "m":
+		img := site + "/og/tuyen-dung.png"
+		if job.Banner != "" {
+			img = site + job.Banner
+		}
+		return "<meta property=\"og:image\" content=\"" + e(img) + "\">\n<meta property=\"og:image:alt\" content=\"" + e(title) + "\">\n<meta name=\"twitter:image\" content=\"" + e(img) + "\">"
+	case "l":
+		ld := map[string]any{"@context": "https://schema.org", "@type": "JobPosting", "title": title, "url": u, "directApply": true,
+			"description": plainText(pick(job.Desc) + " " + pick(job.Reqs)), "inLanguage": lg,
+			"hiringOrganization": map[string]any{"@type": "Organization", "name": "3RDVN Technology", "sameAs": site + "/"},
+			"jobLocation": map[string]any{"@type": "Place", "address": map[string]any{"@type": "PostalAddress", "addressLocality": pick(job.Loc), "addressCountry": "VN"}}}
+		if job.Posted != "" {
+			ld["datePosted"] = job.Posted
+		}
+		if job.Deadline != "" {
+			ld["validThrough"] = job.Deadline
+		}
+		if job.Banner != "" {
+			ld["image"] = site + job.Banner
+		}
+		if k := strings.ToLower(job.Kind.VI + " " + job.Kind.EN); strings.Contains(k, "toàn thời gian") || strings.Contains(k, "full") {
+			ld["employmentType"] = "FULL_TIME"
+		} else if strings.Contains(k, "bán thời gian") || strings.Contains(k, "part") {
+			ld["employmentType"] = "PART_TIME"
+		}
+		if ld["description"] == "" {
+			ld["description"] = title + " - 3RDVN Technology"
+		}
+		b, _ := json.Marshal(ld)
+		return "<script type=\"application/ld+json\">" + strings.ReplaceAll(string(b), "</", "<\\/") + "</script>"
+	}
+	return ""
+}
+
 func (a *App) apiSEO(w http.ResponseWriter, r *http.Request, kind string) {
 	page := r.URL.Query().Get("p")
+	if page == seoJobPage {
+		slug := r.URL.Query().Get("j")
+		c, _, err := a.currentContent(r.Context())
+		var out string
+		if err == nil && seoJobRe.MatchString(slug) {
+			out = jobSeoFragment(c, kind, slug, r.URL.Query().Get("l"))
+		}
+		a.send(w, r, 200, []byte(out), "text/html; charset=utf-8", noStore)
+		return
+	}
 	if !seoPageRe.MatchString(page) {
 		a.send(w, r, 200, nil, "text/html; charset=utf-8", noStore)
 		return
@@ -174,11 +288,14 @@ func (a *App) apiSEO(w http.ResponseWriter, r *http.Request, kind string) {
 var (
 	ssiBlockRe   = regexp.MustCompile(`(?s)<!--# block name="([a-z0-9]+)" -->(.*?)<!--# endblock -->`)
 	ssiEchoRe    = regexp.MustCompile(`<!--# echo var="[a-z_]+" default="" -->`)
-	ssiIncludeRe = regexp.MustCompile(`<!--# include virtual="/api/seo/([a-z])\?p=([a-z0-9-]+)(?:&l=\$rh_lg)?" stub="([a-z0-9]+)" -->`)
+	ssiIncludeRe = regexp.MustCompile(`<!--# include virtual="/api/seo/([a-z])\?p=([a-z0-9-]+)(?:&j=\$rh_job)?(?:&l=\$rh_lg)?" stub="([a-z0-9]+)" -->`)
 )
 
 // applySSI làm thay nginx khi backend tự phục vụ site (chạy thử cục bộ): xử lý đúng các lệnh SSI do prerender sinh ra.
-func applySSI(c Content, page []byte, lang string) []byte {
+func applySSI(c Content, page []byte, lang string) []byte { return applySSIJob(c, page, lang, "") }
+
+// applySSIJob như applySSI, thêm địa chỉ bài tuyển dụng (cho trang mẫu chi tiết vị trí).
+func applySSIJob(c Content, page []byte, lang, job string) []byte {
 	stubs := map[string]string{}
 	out := ssiBlockRe.ReplaceAllStringFunc(string(page), func(m string) string {
 		sm := ssiBlockRe.FindStringSubmatch(m)
@@ -187,7 +304,13 @@ func applySSI(c Content, page []byte, lang string) []byte {
 	})
 	out = ssiIncludeRe.ReplaceAllStringFunc(out, func(m string) string {
 		sm := ssiIncludeRe.FindStringSubmatch(m)
-		if f := seoFragment(c, sm[1], sm[2], lang); f != "" {
+		f := ""
+		if sm[2] == seoJobPage {
+			f = jobSeoFragment(c, sm[1], job, lang)
+		} else {
+			f = seoFragment(c, sm[1], sm[2], lang)
+		}
+		if f != "" {
 			return f
 		}
 		return stubs[sm[3]]

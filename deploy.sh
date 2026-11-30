@@ -365,6 +365,8 @@ $(proxy_block "$port" limit)
 # 3RDHub Vietnam: website (Vue, build sẵn). Tạo bởi deploy.sh $STAMP
 # ngôn ngữ theo đường dẫn (/en/... hay /vi/...), truyền cho /api/seo/ để tiêu đề/mô tả đúng tiếng
 map \$request_uri \$rh_lg { ~^/en(?:[/?]|\$) en; default vi; }
+# địa chỉ bài tuyển dụng (/vi/tuyen-dung/<địa-chỉ-bài>) để /api/seo/ dựng thẻ SEO riêng cho từng vị trí
+map \$request_uri \$rh_job { ~^/(?:vi|en)/tuyen-dung/(?<jb>[a-z0-9-]{1,60})/?(?:\?.*)?\$ \$jb; default ""; }
 # ---- chống tấn công: giới hạn tốc độ theo IP thật và theo chữ ký trình duyệt; danh sách cấm do CMS quản lý ($GUARD_DIR)
 geo \$rh_allow    { default 0; include $GUARD_DIR/allow-ip.conf; }
 geo \$rh_ban_ip   { default 0; include $GUARD_DIR/ban-ip.conf; }
@@ -427,6 +429,13 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
 $api
+    # trang chi tiết một vị trí tuyển dụng dùng trang mẫu tuyen-dung-ct.html (SEO theo vị trí qua SSI)
+    location ~ ^/(?:vi|en)/tuyen-dung/[a-z0-9-]{1,60}/?\$ {
+        try_files /tuyen-dung-ct.html /index.html;
+        expires -1;
+        ssi on;
+        ssi_silent_errors on;
+    }
     # /vi/... và /en/... dùng chung trang dựng sẵn; ngôn ngữ do giao diện xử lý
     location ~ ^/(?:vi|en)(?<rest>/.*)?\$ {
         try_files \$rest.html /index.html;

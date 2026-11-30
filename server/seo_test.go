@@ -118,3 +118,48 @@ func TestSSIEchoStripped(t *testing.T) {
 		t.Fatalf("echo: %s", out)
 	}
 }
+
+// Trang chi tiết tuyển dụng: SEO riêng theo vị trí (tiêu đề, mô tả, canonical, ảnh chia sẻ, JobPosting); ẩn thì dùng bản chung.
+func TestJobSEO(t *testing.T) {
+	seoSite = "https://3rdhubvietnam.tech"
+	c := Content{Jobs: []Job{
+		{ID: "j1", Slug: "business-development", Title: Pair{VI: "Business Development (Out Source)", EN: "Business Development"}, Loc: Pair{VI: "Online"}, Kind: Pair{VI: "Toàn thời gian"},
+			Desc: Pair{VI: "**Tìm kiếm** khách hàng.\n\n![x](/uploads/a.webp)\n- Làm việc <b>"}, Banner: "/uploads/b.webp", Posted: "2026-11-30", Deadline: "2026-12-31", Open: true},
+		{ID: "j2", Slug: "an", Title: Pair{VI: "Ẩn"}, Open: false},
+	}}
+	if f := jobSeoFragment(c, "t", "business-development", "vi"); !strings.Contains(f, "<title>Business Development (Out Source) | 3RDHub Vietnam</title>") {
+		t.Fatalf("title: %q", f)
+	}
+	if f := jobSeoFragment(c, "t", "business-development", "en"); !strings.Contains(f, "<title>Business Development | 3RDHub") {
+		t.Fatalf("title en: %q", f)
+	}
+	d := jobSeoFragment(c, "d", "business-development", "vi")
+	if !strings.Contains(d, "Tìm kiếm khách hàng.") || strings.Contains(d, "**") || strings.Contains(d, "uploads") || strings.Contains(d, "<b>") {
+		t.Fatalf("desc: %q", d)
+	}
+	if f := jobSeoFragment(c, "c", "business-development", "vi"); !strings.Contains(f, `href="https://3rdhubvietnam.tech/vi/tuyen-dung/business-development"`) {
+		t.Fatalf("canonical: %q", f)
+	}
+	if f := jobSeoFragment(c, "m", "business-development", "vi"); !strings.Contains(f, `content="https://3rdhubvietnam.tech/uploads/b.webp"`) {
+		t.Fatalf("og:image: %q", f)
+	}
+	l := jobSeoFragment(c, "l", "business-development", "vi")
+	for _, want := range []string{`"JobPosting"`, `"datePosted":"2026-11-30"`, `"validThrough":"2026-12-31"`, `"FULL_TIME"`} {
+		if !strings.Contains(l, want) {
+			t.Fatalf("JobPosting thiếu %s: %s", want, l)
+		}
+	}
+	for _, k := range []string{"t", "d", "c", "m", "l"} {
+		if jobSeoFragment(c, k, "an", "vi") != "" || jobSeoFragment(c, k, "khong-co", "vi") != "" {
+			t.Fatalf("vị trí ẩn/không có phải trả rỗng (kind %s)", k)
+		}
+	}
+	// qua SSI của trang mẫu
+	page := `<!--# block name="st" --><title>chung</title><!--# endblock --><!--# include virtual="/api/seo/t?p=tuyen-dung-ct&j=$rh_job&l=$rh_lg" stub="st" -->`
+	if out := string(applySSIJob(c, []byte(page), "vi", "business-development")); !strings.Contains(out, "Business Development (Out Source) | 3RDHub") {
+		t.Fatalf("applySSIJob: %q", out)
+	}
+	if out := string(applySSIJob(c, []byte(page), "vi", "khong-co")); !strings.Contains(out, "<title>chung</title>") {
+		t.Fatalf("không có vị trí phải giữ bản chung: %q", out)
+	}
+}

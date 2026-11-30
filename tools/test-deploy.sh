@@ -36,6 +36,7 @@ V="$T/etc/nginx/sites-available/test.local.conf"
 for k in 'map "$rh_allow$rh_ban_ip$rh_ban_fp$rh_ban_dv$rh_ban_model$rh_ban_ua$rh_ban_cc$rh_toolfinal" $rh_banned' "include $T/etc/nginx/3rdhub-guard/zones.conf;" 'map $http_cf_ipcountry $rh_ban_cc' 'error_page 429 = /__rh_strike;' 'if ($rh_banned) { return 403; }' 'location = /__rh_strike' 'limit_req zone=rh_pdf' "include $T/etc/nginx/3rdhub-guard/cloudflare.conf;"; do
   grep -qF -- "$k" "$V" || fail "vhost thiếu khối chống tấn công: $k"
 done
+grep -qF 'map $request_uri $rh_job' "$V" && grep -qF 'try_files /tuyen-dung-ct.html /index.html;' "$V" || fail "vhost thiếu SEO riêng cho trang chi tiết tuyển dụng"
 G="$T/etc/nginx/3rdhub-guard"
 for f in allow-ip.conf ban-ip.conf ban-fp.conf ban-dv.conf ban-model.conf ban-ua.conf ban-cc.conf tool-block.conf zones.conf cloudflare.conf reload; do [ -f "$G/$f" ] || fail "thiếu $G/$f"; done
 grep -q 'set_real_ip_from 173.245.48.0/20;' "$G/cloudflare.conf" || grep -q 'set_real_ip_from 104.16.0.0/13;' "$G/cloudflare.conf" || fail "cloudflare.conf thiếu dải IP"
