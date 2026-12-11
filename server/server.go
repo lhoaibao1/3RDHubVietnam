@@ -397,6 +397,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(p, "/en") {
 			lang = "en"
 		}
+		if strings.HasSuffix(name, "/") && name != "" { // thư mục có index.html (vd. /upload/document/) như nginx
+			name += "index.html"
+		}
 		jobSlug := ""
 		if m := jobPathRe.FindStringSubmatch(name); m != nil { // /tuyen-dung/<địa-chỉ-bài> dùng trang mẫu chi tiết, như nginx
 			jobSlug, name = m[1], "tuyen-dung-ct.html"

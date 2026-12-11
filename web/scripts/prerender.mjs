@@ -1,7 +1,7 @@
 // Sau khi build: tạo trang HTML riêng cho từng đường dẫn (tiêu đề, mô tả, ảnh chia sẻ riêng) để Google, Facebook, Zalo,
 // Telegram... đọc được ngay mà không cần chạy JavaScript. Tạo thêm sitemap.xml và robots.txt.
 // Địa chỉ gốc lấy từ SITE_URL (mặc định trong scripts/seo.json).
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 
 const seo = JSON.parse(readFileSync(new URL('./seo.json', import.meta.url), 'utf8'))
 const SITE = (process.env.SITE_URL || seo.site).replace(/\/$/, '')
@@ -109,3 +109,50 @@ const entry = (loc, u) => `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><c
 writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.flatMap((u) => [entry(u.url, u), entry(u.enUrl, u)]).join('\n')}\n</urlset>\n`)
 writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\nAllow: /api/legal/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`)
 console.log('prerender:', urls.length, 'trang,', 'sitemap.xml, robots.txt')
+
+/* Trang tổng hợp tài liệu công khai /upload/document/: liệt kê mọi file trong web/public/upload/document, tên hiển thị lấy từ scripts/documents.json.
+   Thêm file mới: bỏ vào thư mục đó (và, nếu muốn, đặt tên hiển thị trong documents.json) rồi build lại. */
+{
+  const DIR = OUT + 'upload/document/'
+  if (existsSync(DIR)) {
+    const meta = JSON.parse(readFileSync(new URL('./documents.json', import.meta.url), 'utf8'))
+    const size = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB')
+    const files = readdirSync(DIR).filter((f) => /\.(pdf|docx?|xlsx?|pptx?|zip|png|jpe?g)$/i.test(f)).sort()
+    const rows = files.map((f) => {
+      const m = meta.files[f] || {}
+      const title = m.title || f.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
+      const ext = f.split('.').pop().toUpperCase()
+      const u = encodeURI(f)
+      return `<li><a class="f" href="${u}" target="_blank" rel="noopener"><span class="ic">${ext}</span><span class="tx"><b>${esc(title)}</b>${m.desc ? `<small>${esc(m.desc)}</small>` : ''}<small>${ext} · ${size(statSync(DIR + f).size)}</small></span></a><a class="dl" href="${u}" download>Tải về</a></li>`
+    }).join('\n')
+    const page = `<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(meta.title)} | 3RDHub Vietnam</title><meta name="robots" content="noindex, follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${SITE}/upload/document/">
+<style>
+:root{--bg:#F3F1EC;--card:#fff;--ink:#0B2A6F;--mut:#5B6279;--or:#FF6A2B;--line:#E6E1D6}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1426;--card:#18213A;--ink:#EAF0FF;--mut:#A8B2D1;--line:#2A3556}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 60px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:var(--ink);text-decoration:none;margin-bottom:28px}.brand svg{height:26px}.brand b{color:var(--or)}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 8px}p.lead{color:var(--mut);margin:0 0 24px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+li{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px 10px 10px;transition:border-color .2s,transform .2s}
+li:hover{border-color:var(--or);transform:translateY(-2px)}
+a.f{flex:1;min-width:0;display:flex;gap:14px;align-items:center;color:inherit;text-decoration:none}
+.ic{flex:none;width:50px;height:50px;border-radius:14px;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:.03em}
+.tx{display:grid;gap:2px;min-width:0}.tx b{overflow-wrap:anywhere}.tx small{color:var(--mut);font-size:13px}
+a.dl{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none}a.dl:hover{border-color:var(--or);color:var(--or)}
+.empty{color:var(--mut)}footer{margin-top:34px;color:var(--mut);font-size:13px}footer a{color:inherit}
+@media(max-width:520px){li{flex-wrap:wrap}a.dl{margin-left:60px}}
+</style></head><body><main>
+<a class="brand" href="/"><svg viewBox="0 1 64 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="54" height="30" rx="14"/><rect x="18" y="13.5" width="5" height="12" rx="2.5" fill="currentColor" stroke="none"/><path d="M37 23a5.5 5.5 0 0 1 10 0"/></svg>3RDHub <b>Vietnam</b></a>
+<h1>${esc(meta.title)}</h1><p class="lead">${esc(meta.intro)}</p>
+${files.length ? `<ul>\n${rows}\n</ul>` : '<p class="empty">Chưa có tài liệu nào.</p>'}
+<footer>Công ty TNHH Công nghệ 3RDVN · <a href="/">3rdhubvietnam.tech</a></footer>
+</main></body></html>
+`
+    writeFileSync(DIR + 'index.html', page)
+    console.log('prerender: trang tài liệu', files.length, 'file')
+  }
+}
