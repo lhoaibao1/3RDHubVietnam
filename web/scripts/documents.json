@@ -2,6 +2,7 @@
   "title": "Tài liệu công khai",
   "intro": "Bấm vào từng tài liệu để mở hoặc tải về.",
   "files": {
+    "tom-tat-san-pham.xlsx": { "title": "Tóm tắt sản phẩm", "desc": "Bảng tóm tắt các sản phẩm vay: scheme, lãi suất, đối tượng, hạn mức, điều kiện, giấy tờ" },
     "easy-cash-appendix-01.pdf": { "title": "Phụ lục 01 - Easy Cash", "desc": "Appendix 01 - Easy Cash" },
     "easycash-39-appendix-01.pdf": { "title": "Phụ lục 01 - Easycash 39", "desc": "Appendix 01 Easycash 39" },
     "164-qd-cho-vay-tieu-dung-tien-mat-new-to-bank.pdf": { "title": "Quyết định 164: Chương trình cho vay tiêu dùng tiền mặt dành cho khách hàng mới (New to Bank)", "desc": "Quyết định triển khai chương trình cho vay tiêu dùng tiền mặt" }

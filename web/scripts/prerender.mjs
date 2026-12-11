@@ -178,6 +178,7 @@ footer{background:#0B2A6F;color:#C9D4F5;padding:34px 16px;font-size:14px;text-al
 .vt button:hover,.vt a:hover{background:rgba(255,255,255,.26)}.vt .pg{font-weight:800;font-size:14px;opacity:.9;min-width:64px;text-align:center}.vt .x{background:var(--or)}
 .vb{flex:1;overflow:auto;padding:18px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-overflow-scrolling:touch}
 .vp{background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);position:relative;flex:none}.vp canvas{display:block;width:100%;height:100%}
+.sheet #vzi,.sheet #vzo,.sheet #vfit,.sheet #vpg{display:none}.xs{background:#fff;color:#0B2A6F;border-radius:14px;padding:12px;max-width:100%;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}.xs table{border-collapse:collapse;font-size:14px;line-height:1.5;table-layout:fixed}.xs th{background:#0B2A6F;color:#fff;position:sticky;top:0}.xs td,.xs th{border:1px solid #cfd6ea;padding:8px 10px;vertical-align:top;text-align:left;overflow-wrap:anywhere}.xs td.b{font-weight:800}.xs h3{margin:14px 0 6px}
 .vm{color:#C9D4F5;font-weight:700;padding:40px 0}
 @media(max-width:700px){.vt .hide{display:none}.vt{padding:8px 10px}}
 </style></head><body>

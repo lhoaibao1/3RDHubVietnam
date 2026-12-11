@@ -41,10 +41,18 @@ function updatePg() {
 }
 async function openDoc(url, title) {
   cur = url; zoom = 1; doc = null; token++
-  $('vtt').textContent = title || ''; $('vdl').href = url; $('vpg').textContent = ''
+  $('vtt').textContent = title || ''; $('vdl').href = url; $('vpg').textContent = ''; vw.classList.toggle('sheet', /\.xlsx?$/i.test(url))
   vb.innerHTML = '<div class="vm">Đang mở tài liệu…</div>'
   vw.classList.add('on'); document.body.style.overflow = 'hidden'
   history.replaceState(null, '', '#' + encodeURIComponent(url.split('/').pop()))
+  if (/\.xlsx?$/i.test(url)) { // bảng Excel: hiện bảng HTML dựng sẵn (tools/doc-sheet.py)
+    try {
+      const html = await (await fetch('/upload/document/thumbs/' + url.split('/').pop().replace(/\.[^.]+$/, '') + '.table.html')).text()
+      if (cur !== url) return
+      vb.innerHTML = '<div class="xs">' + html + '</div>'
+    } catch (e) { vb.innerHTML = '<div class="vm">Không mở được bảng trong trình xem. Hãy bấm Tải về.</div>' }
+    return
+  }
   try {
     const l = await pdfjs(); const d = await l.getDocument(url).promise
     if (cur !== url) return

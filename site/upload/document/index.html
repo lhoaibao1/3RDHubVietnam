@@ -42,6 +42,7 @@ footer{background:#0B2A6F;color:#C9D4F5;padding:34px 16px;font-size:14px;text-al
 .vt button:hover,.vt a:hover{background:rgba(255,255,255,.26)}.vt .pg{font-weight:800;font-size:14px;opacity:.9;min-width:64px;text-align:center}.vt .x{background:var(--or)}
 .vb{flex:1;overflow:auto;padding:18px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-overflow-scrolling:touch}
 .vp{background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);position:relative;flex:none}.vp canvas{display:block;width:100%;height:100%}
+.sheet #vzi,.sheet #vzo,.sheet #vfit,.sheet #vpg{display:none}.xs{background:#fff;color:#0B2A6F;border-radius:14px;padding:12px;max-width:100%;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}.xs table{border-collapse:collapse;font-size:14px;line-height:1.5;table-layout:fixed}.xs th{background:#0B2A6F;color:#fff;position:sticky;top:0}.xs td,.xs th{border:1px solid #cfd6ea;padding:8px 10px;vertical-align:top;text-align:left;overflow-wrap:anywhere}.xs td.b{font-weight:800}.xs h3{margin:14px 0 6px}
 .vm{color:#C9D4F5;font-weight:700;padding:40px 0}
 @media(max-width:700px){.vt .hide{display:none}.vt{padding:8px 10px}}
 </style></head><body>
@@ -59,6 +60,9 @@ footer{background:#0B2A6F;color:#C9D4F5;padding:34px 16px;font-size:14px;text-al
 <article class="card"><a class="cv" href="easycash-39-appendix-01.pdf" data-view="easycash-39-appendix-01.pdf" data-title="Phụ lục 01 - Easycash 39" target="_blank" rel="noopener" aria-label="Mở Phụ lục 01 - Easycash 39"><img src="thumbs/easycash-39-appendix-01.webp" alt="Trang đầu: Phụ lục 01 - Easycash 39" loading="lazy"><span class="badge">PDF</span></a>
 <div class="bd"><h2>Phụ lục 01 - Easycash 39</h2><p>Appendix 01 Easycash 39</p><div class="meta"><span>PDF</span><span>232 KB</span></div>
 <div class="act"><a class="btn pri" href="easycash-39-appendix-01.pdf" data-view="easycash-39-appendix-01.pdf" data-title="Phụ lục 01 - Easycash 39" target="_blank" rel="noopener">Xem tài liệu</a><a class="btn" href="easycash-39-appendix-01.pdf" download>Tải về</a></div></div></article>
+<article class="card"><a class="cv" href="tom-tat-san-pham.xlsx" data-view="tom-tat-san-pham.xlsx" data-title="Tóm tắt sản phẩm" target="_blank" rel="noopener" aria-label="Mở Tóm tắt sản phẩm"><img src="thumbs/tom-tat-san-pham.webp" alt="Trang đầu: Tóm tắt sản phẩm" loading="lazy"><span class="badge">XLSX</span></a>
+<div class="bd"><h2>Tóm tắt sản phẩm</h2><p>Bảng tóm tắt các sản phẩm vay: scheme, lãi suất, đối tượng, hạn mức, điều kiện, giấy tờ</p><div class="meta"><span>XLSX</span><span>109 KB</span></div>
+<div class="act"><a class="btn pri" href="tom-tat-san-pham.xlsx" data-view="tom-tat-san-pham.xlsx" data-title="Tóm tắt sản phẩm" target="_blank" rel="noopener">Xem tài liệu</a><a class="btn" href="tom-tat-san-pham.xlsx" download>Tải về</a></div></div></article>
 </div></main>
 <footer>Công ty TNHH Công nghệ 3RDVN · Hotline (+84) 398 192 414 · <a href="/">3rdhubvietnam.tech</a></footer>
 <div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="Xem tài liệu"><div class="vt"><span class="tt" id="vtt"></span><span class="pg" id="vpg"></span><button type="button" id="vzo" aria-label="Thu nhỏ">−</button><button type="button" id="vzi" aria-label="Phóng to">+</button><button type="button" class="hide" id="vfit">Vừa chiều rộng</button><a id="vdl" href="#" download class="hide">Tải về</a><button type="button" class="x" id="vx">Đóng</button></div><div class="vb" id="vb"></div></div>
@@ -104,10 +108,18 @@ function updatePg() {
 }
 async function openDoc(url, title) {
   cur = url; zoom = 1; doc = null; token++
-  $('vtt').textContent = title || ''; $('vdl').href = url; $('vpg').textContent = ''
+  $('vtt').textContent = title || ''; $('vdl').href = url; $('vpg').textContent = ''; vw.classList.toggle('sheet', /\.xlsx?$/i.test(url))
   vb.innerHTML = '<div class="vm">Đang mở tài liệu…</div>'
   vw.classList.add('on'); document.body.style.overflow = 'hidden'
   history.replaceState(null, '', '#' + encodeURIComponent(url.split('/').pop()))
+  if (/\.xlsx?$/i.test(url)) { // bảng Excel: hiện bảng HTML dựng sẵn (tools/doc-sheet.py)
+    try {
+      const html = await (await fetch('/upload/document/thumbs/' + url.split('/').pop().replace(/\.[^.]+$/, '') + '.table.html')).text()
+      if (cur !== url) return
+      vb.innerHTML = '<div class="xs">' + html + '</div>'
+    } catch (e) { vb.innerHTML = '<div class="vm">Không mở được bảng trong trình xem. Hãy bấm Tải về.</div>' }
+    return
+  }
   try {
     const l = await pdfjs(); const d = await l.getDocument(url).promise
     if (cur !== url) return
