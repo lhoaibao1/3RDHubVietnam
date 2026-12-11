@@ -2,7 +2,11 @@
 # Tạo ảnh bìa (trang 1) cho các PDF trong web/public/upload/document -> thumbs/<tên>.webp, dùng trong trang /upload/document/.
 # Cần pdftoppm (poppler-utils) và python3 + Pillow.   Chạy: bash tools/doc-thumbs.sh
 set -euo pipefail
-D="$(cd "$(dirname "$0")/.." && pwd)/web/public/upload/document"; mkdir -p "$D/thumbs"; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+R="$(cd "$(dirname "$0")/.." && pwd)/web/public/upload/document"; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+N=0
+for D in "$R" "$R"/*/; do
+  D="${D%/}"; case "$(basename "$D")" in thumbs|viewer) continue;; esac
+  mkdir -p "$D/thumbs"
 for f in "$D"/*.pdf; do
   [ -e "$f" ] || continue
   b="$(basename "$f" .pdf)"
@@ -28,4 +32,6 @@ from PIL import Image
 Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], "WEBP", quality=82)
 PY
 done
-echo "xong: $(ls "$D/thumbs" | wc -l) ảnh bìa"
+  N=$((N + $(ls "$D/thumbs" | wc -l)))
+done
+echo "xong: $N ảnh bìa"

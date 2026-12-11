@@ -37,6 +37,7 @@ for k in 'map "$rh_allow$rh_ban_ip$rh_ban_fp$rh_ban_dv$rh_ban_model$rh_ban_ua$rh
   grep -qF -- "$k" "$V" || fail "vhost thiếu khối chống tấn công: $k"
 done
 grep -qF 'map $request_uri $rh_job' "$V" && grep -qF 'try_files /tuyen-dung-ct.html /index.html;' "$V" || fail "vhost thiếu SEO riêng cho trang chi tiết tuyển dụng"
+grep -qF "/upload/document/aeon-finance-production/" "$V" || fail "vhost thiếu chuyển link tài liệu cũ"
 # nginx thật (nếu máy có): kiểm tra cú pháp vhost vừa sinh. Bản giả ở trên không bắt được lỗi, ví dụ regex có {n,m} phải đặt trong ngoặc kép
 if REALNGX="$(PATH="${PATH#"$T/bin:"}" command -v nginx 2>/dev/null)" && [ -n "$REALNGX" ]; then
   printf 'events{}\nhttp{\ninclude %s;\n}\n' "$V" > "$T/nginx-check.conf"

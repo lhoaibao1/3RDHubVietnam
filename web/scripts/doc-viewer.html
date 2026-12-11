@@ -47,7 +47,7 @@ async function openDoc(url, title) {
   history.replaceState(null, '', '#' + encodeURIComponent(url.split('/').pop()))
   if (/\.xlsx?$/i.test(url)) { // bảng Excel: hiện bảng HTML dựng sẵn (tools/doc-sheet.py)
     try {
-      const html = await (await fetch('/upload/document/thumbs/' + url.split('/').pop().replace(/\.[^.]+$/, '') + '.table.html')).text()
+      const html = await (await fetch(url.replace(/[^/]+$/, 'thumbs/') + url.split('/').pop().replace(/\.[^.]+$/, '') + '.table.html')).text()
       if (cur !== url) return
       vb.innerHTML = '<div class="xs">' + html + '</div>'
     } catch (e) { vb.innerHTML = '<div class="vm">Không mở được bảng trong trình xem. Hãy bấm Tải về.</div>' }

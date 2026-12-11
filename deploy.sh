@@ -429,6 +429,8 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
 $api
+    # link tài liệu cũ (trước khi có thư mục AEON Finance - Production) chuyển sang vị trí mới
+    location ~ ^/upload/document/(?<oldf>[a-z0-9-]+\.(?:pdf|xlsx))\$ { return 301 /upload/document/aeon-finance-production/\$oldf; }
     # trang chi tiết một vị trí tuyển dụng dùng trang mẫu tuyen-dung-ct.html (SEO theo vị trí qua SSI)
     location ~ ^/(?:vi|en)/tuyen-dung/[a-z0-9-]+/?\$ {
         try_files /tuyen-dung-ct.html /index.html;

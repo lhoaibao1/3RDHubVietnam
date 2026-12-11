@@ -122,22 +122,32 @@ console.log('prerender:', urls.length, 'trang,', 'sitemap.xml, robots.txt')
       ['latin-ext', 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'],
       ['latin', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD']]
       .filter(([l]) => font(l)).map(([l, r]) => `@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(/assets/${font(l)}) format("woff2");unicode-range:${r}}`).join('')
-    const files = readdirSync(DIR).filter((f) => /\.(pdf|docx?|xlsx?|pptx?|zip|png|jpe?g)$/i.test(f)).sort()
-    const cards = files.map((f) => {
+    const EXT = /\.(pdf|docx?|xlsx?|pptx?|zip|png|jpe?g)$/i
+    const IGN = new Set(['thumbs', 'viewer'])
+    const listFiles = (dir) => readdirSync(dir).filter((f) => EXT.test(f)).sort()
+    const fileCards = (dir, urlPath) => listFiles(dir).map((f) => {
       const m = meta.files[f] || {}
       const base = f.replace(/\.[^.]+$/, '')
       const title = m.title || base.replace(/[-_]+/g, ' ')
       const ext = f.split('.').pop().toUpperCase()
-      const u = encodeURI(f)
-      const th = existsSync(DIR + 'thumbs/' + base + '.webp') ? `<img src="thumbs/${encodeURI(base)}.webp" alt="Trang đầu: ${esc(title)}" loading="lazy">` : `<span class="noth">${ext}</span>`
+      const u = urlPath + encodeURI(f)
+      const th = existsSync(dir + 'thumbs/' + base + '.webp') ? `<img src="${urlPath}thumbs/${encodeURI(base)}.webp" alt="Trang đầu: ${esc(title)}" loading="lazy">` : `<span class="noth">${ext}</span>`
       return `<article class="card"><a class="cv" href="${u}" data-view="${u}" data-title="${esc(title)}" target="_blank" rel="noopener" aria-label="Mở ${esc(title)}">${th}<span class="badge">${ext}</span></a>
-<div class="bd"><h2>${esc(title)}</h2>${m.desc ? `<p>${esc(m.desc)}</p>` : ''}<div class="meta"><span>${ext}</span><span>${size(statSync(DIR + f).size)}</span></div>
+<div class="bd"><h2>${esc(title)}</h2>${m.desc ? `<p>${esc(m.desc)}</p>` : ''}<div class="meta"><span>${ext}</span><span>${size(statSync(dir + f).size)}</span></div>
 <div class="act"><a class="btn pri" href="${u}" data-view="${u}" data-title="${esc(title)}" target="_blank" rel="noopener">Xem tài liệu</a><a class="btn" href="${u}" download>Tải về</a></div></div></article>`
     }).join('\n')
-    const page = `<!doctype html>
+    const FOLDER_SVG = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 7h28a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#fff" opacity=".95"/><path d="M4 18h56v23a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#FFB238"/></svg>'
+    const folderCard = (slug, n) => {
+      const m = meta.folders[slug] || {}
+      const title = m.title || slug.replace(/[-_]+/g, ' ')
+      return `<article class="card fold"><a class="cv" href="${slug}/" aria-label="Mở thư mục ${esc(title)}">${FOLDER_SVG}</a>
+<div class="bd"><h2>${esc(title)}</h2>${m.desc ? `<p>${esc(m.desc)}</p>` : ''}<div class="meta"><span>Thư mục</span><span>${n} tài liệu</span></div>
+<div class="act"><a class="btn pri" href="${slug}/">Mở thư mục</a></div></div></article>`
+    }
+    const render = (urlPath, heroTitle, intro, body, back) => `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(meta.title)} | 3RDHub Vietnam</title><meta name="description" content="${esc(meta.intro)}"><meta name="robots" content="noindex, follow">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${SITE}/upload/document/"><meta name="theme-color" content="#0B2A6F">
+<title>${esc(heroTitle)} | 3RDHub Vietnam</title><meta name="description" content="${esc(intro)}"><meta name="robots" content="noindex, follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${SITE}${urlPath}"><meta name="theme-color" content="#0B2A6F">
 <style>${faces}
 :root{--bg:#F3F1EC;--card:#fff;--ink:#0B2A6F;--mut:#5B6279;--or:#FF6A2B;--line:#E6E1D6;--sh:0 8px 28px rgba(11,42,111,.1)}
 @media(prefers-color-scheme:dark){:root{--bg:#0E1426;--card:#18213A;--ink:#EAF0FF;--mut:#A8B2D1;--line:#2A3556;--sh:0 8px 28px rgba(0,0,0,.35)}}
@@ -167,6 +177,8 @@ main{max-width:1160px;margin:-10px auto 0;padding:10px 16px 70px}
 .act{display:flex;gap:10px;margin-top:auto;padding-top:6px}
 .btn{flex:1;text-align:center;font-weight:800;font-size:14.5px;border-radius:99px;padding:11px 14px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);transition:border-color .2s,color .2s,box-shadow .2s}
 .btn:hover{border-color:var(--or);color:var(--or)}.btn.pri{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 8px 18px rgba(255,106,43,.3)}.btn.pri:hover{color:#fff;box-shadow:0 10px 24px rgba(255,106,43,.45)}
+.back{display:inline-block;color:#fff;opacity:.85;font-weight:800;font-size:14px;text-decoration:none;margin-bottom:12px}.back:hover{opacity:1}
+.fold .cv{display:grid;place-items:center;background:linear-gradient(135deg,#143a8f,#7B4DFF)}.fold .cv svg{width:150px;height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.3));transition:transform .3s}.fold:hover .cv svg{transform:scale(1.06) rotate(-2deg)}.fold .cv::after{display:none}
 .empty{color:var(--mut);text-align:center;padding:40px 0}
 footer{background:#0B2A6F;color:#C9D4F5;padding:34px 16px;font-size:14px;text-align:center}footer a{color:#fff}
 @media(max-width:700px){.hero{padding:110px 16px 100px}.b2{display:none}.nav a.home{padding:8px 14px;white-space:nowrap}.brand{font-size:17px}.grid{grid-template-columns:1fr}.cv{height:220px}}
@@ -184,13 +196,25 @@ footer{background:#0B2A6F;color:#C9D4F5;padding:34px 16px;font-size:14px;text-al
 </style></head><body>
 <header class="nav"><a class="brand" href="/"><svg viewBox="0 1 64 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="54" height="30" rx="14"/><rect x="18" y="13.5" width="5" height="12" rx="2.5" fill="currentColor" stroke="none"/><path d="M37 23a5.5 5.5 0 0 1 10 0"/></svg>3RDHub <b>Vietnam</b></a><a class="home" href="/">Về trang chủ</a></header>
 <section class="hero"><i class="b1"></i><i class="b2"></i>
-<div class="wrap"><h1>${esc(meta.title).replace(/(\S+)$/, '<span>$1</span>')}</h1><p>${esc(meta.intro)}</p></div>
+<div class="wrap">${back || ''}<h1>${esc(heroTitle).replace(/(\S+)$/, '<span>$1</span>')}</h1><p>${esc(intro)}</p></div>
 <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 80 480 0 720 30s480 50 720 10V70H0z"/></svg></section>
-<main>${files.length ? `<div class="grid">\n${cards}\n</div>` : '<p class="empty">Chưa có tài liệu nào.</p>'}</main>
+<main>${body}</main>
 <footer>Công ty TNHH Công nghệ 3RDVN · Hotline (+84) 398 192 414 · <a href="/">3rdhubvietnam.tech</a></footer>
 ${readFileSync(new URL('./doc-viewer.html', import.meta.url), 'utf8')}</body></html>
 `
-    writeFileSync(DIR + 'index.html', page)
-    console.log('prerender: trang tài liệu', files.length, 'file')
+    const empty = '<p class="empty">Chưa có tài liệu nào.</p>'
+    const grid = (html) => (html ? `<div class="grid">\n${html}\n</div>` : empty)
+    const folders = readdirSync(DIR, { withFileTypes: true }).filter((d) => d.isDirectory() && !IGN.has(d.name)).map((d) => d.name).sort()
+    let total = listFiles(DIR).length
+    for (const slug of folders) {
+      const fm = meta.folders[slug] || {}
+      const n = listFiles(DIR + slug + '/').length
+      total += n
+      const back = '<a class="back" href="/upload/document/">← Tất cả thư mục</a>'
+      writeFileSync(DIR + slug + '/index.html', render(`/upload/document/${slug}/`, fm.title || slug, fm.intro || fm.desc || meta.intro, grid(fileCards(DIR + slug + '/', `/upload/document/${slug}/`)), back))
+    }
+    const rootCards = folders.map((slug) => folderCard(slug, listFiles(DIR + slug + '/').length)).concat(fileCards(DIR, '/upload/document/')).join('\n')
+    writeFileSync(DIR + 'index.html', render('/upload/document/', meta.title, meta.intro, grid(rootCards), ''))
+    console.log('prerender: trang tài liệu', folders.length, 'thư mục,', total, 'file')
   }
 }
