@@ -130,9 +130,9 @@ console.log('prerender:', urls.length, 'trang,', 'sitemap.xml, robots.txt')
       const ext = f.split('.').pop().toUpperCase()
       const u = encodeURI(f)
       const th = existsSync(DIR + 'thumbs/' + base + '.webp') ? `<img src="thumbs/${encodeURI(base)}.webp" alt="Trang đầu: ${esc(title)}" loading="lazy">` : `<span class="noth">${ext}</span>`
-      return `<article class="card"><a class="cv" href="${u}" target="_blank" rel="noopener" aria-label="Mở ${esc(title)}">${th}<span class="badge">${ext}</span></a>
+      return `<article class="card"><a class="cv" href="${u}" data-view="${u}" data-title="${esc(title)}" target="_blank" rel="noopener" aria-label="Mở ${esc(title)}">${th}<span class="badge">${ext}</span></a>
 <div class="bd"><h2>${esc(title)}</h2>${m.desc ? `<p>${esc(m.desc)}</p>` : ''}<div class="meta"><span>${ext}</span><span>${size(statSync(DIR + f).size)}</span></div>
-<div class="act"><a class="btn pri" href="${u}" target="_blank" rel="noopener">Xem tài liệu</a><a class="btn" href="${u}" download>Tải về</a></div></div></article>`
+<div class="act"><a class="btn pri" href="${u}" data-view="${u}" data-title="${esc(title)}" target="_blank" rel="noopener">Xem tài liệu</a><a class="btn" href="${u}" download>Tải về</a></div></div></article>`
     }).join('\n')
     const page = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -148,7 +148,6 @@ console.log('prerender:', urls.length, 'trang,', 'sitemap.xml, robots.txt')
 .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0B2A6F 0%,#143a8f 55%,#1d4db0 100%);color:#fff;padding:140px 16px 120px}
 .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1.5px,transparent 1.6px);background-size:26px 26px;-webkit-mask-image:linear-gradient(90deg,transparent 20%,#000)}
 .b1{position:absolute;right:-90px;top:-120px;width:420px;height:420px;border-radius:50%;background:#7B4DFF;opacity:.8}.b2{position:absolute;right:230px;bottom:-190px;width:300px;height:300px;border-radius:50%;background:var(--or);opacity:.92}
-.bot{position:absolute;right:max(24px,calc(50% - 520px));top:96px;width:230px;opacity:.95;filter:drop-shadow(0 16px 26px rgba(0,0,0,.28))}
 .wrap{position:relative;max-width:1160px;margin:0 auto}.hero .wrap{max-width:1160px}
 .hero h1{font-size:clamp(32px,6vw,58px);line-height:1.08;font-weight:900;margin:0 0 14px;max-width:640px}.hero h1 span{color:#FF9B66}
 .hero p{font-size:clamp(16px,2.2vw,20px);font-weight:700;opacity:.9;margin:0;max-width:560px}
@@ -170,16 +169,25 @@ main{max-width:1160px;margin:-10px auto 0;padding:10px 16px 70px}
 .btn:hover{border-color:var(--or);color:var(--or)}.btn.pri{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 8px 18px rgba(255,106,43,.3)}.btn.pri:hover{color:#fff;box-shadow:0 10px 24px rgba(255,106,43,.45)}
 .empty{color:var(--mut);text-align:center;padding:40px 0}
 footer{background:#0B2A6F;color:#C9D4F5;padding:34px 16px;font-size:14px;text-align:center}footer a{color:#fff}
-@media(max-width:700px){.hero{padding:110px 16px 100px}.bot,.b2{display:none}.nav a.home{padding:8px 14px;white-space:nowrap}.brand{font-size:17px}.grid{grid-template-columns:1fr}.cv{height:220px}}
+@media(max-width:700px){.hero{padding:110px 16px 100px}.b2{display:none}.nav a.home{padding:8px 14px;white-space:nowrap}.brand{font-size:17px}.grid{grid-template-columns:1fr}.cv{height:220px}}
+
+.vw{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#1b2238}.vw.on{display:flex}
+.vt{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0B2A6F;color:#fff}
+.vt .tt{flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt button,.vt a{flex:none;font:inherit;font-weight:800;font-size:14px;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:99px;padding:8px 14px;text-decoration:none;cursor:pointer}
+.vt button:hover,.vt a:hover{background:rgba(255,255,255,.26)}.vt .pg{font-weight:800;font-size:14px;opacity:.9;min-width:64px;text-align:center}.vt .x{background:var(--or)}
+.vb{flex:1;overflow:auto;padding:18px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-overflow-scrolling:touch}
+.vp{background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);position:relative;flex:none}.vp canvas{display:block;width:100%;height:100%}
+.vm{color:#C9D4F5;font-weight:700;padding:40px 0}
+@media(max-width:700px){.vt .hide{display:none}.vt{padding:8px 10px}}
 </style></head><body>
 <header class="nav"><a class="brand" href="/"><svg viewBox="0 1 64 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="54" height="30" rx="14"/><rect x="18" y="13.5" width="5" height="12" rx="2.5" fill="currentColor" stroke="none"/><path d="M37 23a5.5 5.5 0 0 1 10 0"/></svg>3RDHub <b>Vietnam</b></a><a class="home" href="/">Về trang chủ</a></header>
 <section class="hero"><i class="b1"></i><i class="b2"></i>
-<svg class="bot" viewBox="0 1 64 34" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="54" height="30" rx="14"/><rect x="18" y="13.5" width="5" height="12" rx="2.5" fill="#fff" stroke="none"/><path d="M37 23a5.5 5.5 0 0 1 10 0"/></svg>
 <div class="wrap"><h1>${esc(meta.title).replace(/(\S+)$/, '<span>$1</span>')}</h1><p>${esc(meta.intro)}</p></div>
 <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 80 480 0 720 30s480 50 720 10V70H0z"/></svg></section>
 <main>${files.length ? `<div class="grid">\n${cards}\n</div>` : '<p class="empty">Chưa có tài liệu nào.</p>'}</main>
 <footer>Công ty TNHH Công nghệ 3RDVN · Hotline (+84) 398 192 414 · <a href="/">3rdhubvietnam.tech</a></footer>
-</body></html>
+${readFileSync(new URL('./doc-viewer.html', import.meta.url), 'utf8')}</body></html>
 `
     writeFileSync(DIR + 'index.html', page)
     console.log('prerender: trang tài liệu', files.length, 'file')

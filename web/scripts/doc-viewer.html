@@ -1,0 +1,68 @@
+<div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="Xem tài liệu"><div class="vt"><span class="tt" id="vtt"></span><span class="pg" id="vpg"></span><button type="button" id="vzo" aria-label="Thu nhỏ">−</button><button type="button" id="vzi" aria-label="Phóng to">+</button><button type="button" class="hide" id="vfit">Vừa chiều rộng</button><a id="vdl" href="#" download class="hide">Tải về</a><button type="button" class="x" id="vx">Đóng</button></div><div class="vb" id="vb"></div></div>
+<script type="module">
+// Trình xem PDF ngay trong trang (PDF.js, nạp khi bấm xem): cuộn, phóng to/thu nhỏ, tải về, Esc để đóng. Mở thẳng một tài liệu bằng #<tên-file>.pdf
+const $ = (i) => document.getElementById(i), vw = $('vw'), vb = $('vb')
+let lib = null, doc = null, zoom = 1, token = 0, cur = null
+async function pdfjs() {
+  if (!lib) { lib = await import('/upload/document/viewer/pdf.min.js'); lib.GlobalWorkerOptions.workerSrc = '/upload/document/viewer/pdf.worker.min.js' }
+  return lib
+}
+async function layout() {
+  if (!doc) return
+  const my = ++token
+  vb.innerHTML = ''
+  const first = await doc.getPage(1), base = first.getViewport({ scale: 1 })
+  const avail = Math.min(vb.clientWidth - 24, 1100)
+  const css = (avail / base.width) * zoom, dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const pages = []
+  for (let n = 1; n <= doc.numPages; n++) {
+    const pg = await doc.getPage(n), vp = pg.getViewport({ scale: css })
+    if (my !== token) return
+    const box = document.createElement('div'); box.className = 'vp'; box.style.width = vp.width + 'px'; box.style.height = vp.height + 'px'; box.dataset.n = n
+    vb.appendChild(box); pages.push({ box, pg })
+  }
+  const io = new IntersectionObserver((es) => es.forEach(async (e) => {
+    if (!e.isIntersecting || e.target.dataset.done) return
+    e.target.dataset.done = 1
+    const { pg } = pages[e.target.dataset.n - 1], vp = pg.getViewport({ scale: css * dpr })
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise
+    if (my === token) e.target.appendChild(c)
+  }), { root: vb, rootMargin: '600px 0px' })
+  pages.forEach((p) => io.observe(p.box))
+  updatePg()
+}
+function updatePg() {
+  if (!doc) return
+  const top = vb.getBoundingClientRect().top + vb.clientHeight / 3
+  let n = 1
+  for (const b of vb.children) { if (b.getBoundingClientRect().top <= top) n = +b.dataset.n; else break }
+  $('vpg').textContent = n + ' / ' + doc.numPages
+}
+async function openDoc(url, title) {
+  cur = url; zoom = 1; doc = null; token++
+  $('vtt').textContent = title || ''; $('vdl').href = url; $('vpg').textContent = ''
+  vb.innerHTML = '<div class="vm">Đang mở tài liệu…</div>'
+  vw.classList.add('on'); document.body.style.overflow = 'hidden'
+  history.replaceState(null, '', '#' + encodeURIComponent(url.split('/').pop()))
+  try {
+    const l = await pdfjs(); const d = await l.getDocument(url).promise
+    if (cur !== url) return
+    doc = d; await layout()
+  } catch (e) { vb.innerHTML = '<div class="vm">Không mở được tài liệu trong trình xem. <a style="color:#fff" href="' + url + '" target="_blank" rel="noopener">Mở trực tiếp</a></div>' }
+}
+function closeDoc() { vw.classList.remove('on'); document.body.style.overflow = ''; vb.innerHTML = ''; doc = null; cur = null; token++; history.replaceState(null, '', location.pathname) }
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-view]'); if (!a || e.ctrlKey || e.metaKey) return
+  e.preventDefault(); openDoc(a.dataset.view, a.dataset.title)
+})
+$('vx').onclick = closeDoc
+$('vzi').onclick = () => { zoom = Math.min(zoom + 0.25, 3); layout() }
+$('vzo').onclick = () => { zoom = Math.max(zoom - 0.25, 0.5); layout() }
+$('vfit').onclick = () => { zoom = 1; layout() }
+vb.addEventListener('scroll', updatePg, { passive: true })
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && vw.classList.contains('on')) closeDoc() })
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => doc && layout(), 250) })
+const h = decodeURIComponent(location.hash.slice(1))
+if (h) { const a = [...document.querySelectorAll('[data-view]')].find((x) => x.dataset.view.split('/').pop() === h); if (a) openDoc(a.dataset.view, a.dataset.title) }
+</script>
